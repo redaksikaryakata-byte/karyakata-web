@@ -16,27 +16,27 @@
             theme: {
                 extend: {
                     colors: {
-                     sky: {
-    50: '#EFF6FF',
-    100: '#DBEAFE',
-    200: '#BFDBFE',
-    300: '#93C5FD',
-    400: '#4A9EF0',
-    500: '#0B7BE8',
-    600: '#0967C7',
-    700: '#0755A6',
-    800: '#064485',
-    900: '#053364',
-},
-  gold: {
-    100: '#FEF3E2',
-    200: '#FDE0B5',
-    300: '#FBC97D',
-    400: '#F8B84A',
-    500: '#F5A623',
-    600: '#D98B0E',
-    700: '#A86B0A',
-}
+                        sky: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            200: '#BFDBFE',
+                            300: '#93C5FD',
+                            400: '#4A9EF0',
+                            500: '#0B7BE8',
+                            600: '#0967C7',
+                            700: '#0755A6',
+                            800: '#064485',
+                            900: '#053364',
+                        },
+                        gold: {
+                            100: '#FEF3E2',
+                            200: '#FDE0B5',
+                            300: '#FBC97D',
+                            400: '#F8B84A',
+                            500: '#F5A623',
+                            600: '#D98B0E',
+                            700: '#A86B0A',
+                        }
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
@@ -136,32 +136,32 @@
         }
 
         .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: 20px;
-    top: 44px;
-    bottom: -24px;
-    width: 2px;
-    background: linear-gradient(to bottom, #0B7BE8, #DBEAFE);
-}
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 44px;
+            bottom: -24px;
+            width: 2px;
+            background: linear-gradient(to bottom, #0B7BE8, #DBEAFE);
+        }
         .timeline-item:last-child::before { display: none; }
 
         .nav-link { color: #334155; font-weight: 500; transition: all .2s ease; }
-.nav-link:hover { color: #0B7BE8; }
-.nav-link.active { color: #0B7BE8; font-weight: 700; }
+        .nav-link:hover { color: #0B7BE8; }
+        .nav-link.active { color: #0B7BE8; font-weight: 700; }
 
-       .btn-primary {
-    background: #0B7BE8;
-    color: white;
-    font-weight: 700;
-    transition: all .3s ease;
-    box-shadow: 0 8px 20px rgba(11, 123, 232, 0.35);
-}
-.btn-primary:hover {
-    background: #0967C7;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(11, 123, 232, 0.45);
-}
+        .btn-primary {
+            background: #0B7BE8;
+            color: white;
+            font-weight: 700;
+            transition: all .3s ease;
+            box-shadow: 0 8px 20px rgba(11, 123, 232, 0.35);
+        }
+        .btn-primary:hover {
+            background: #0967C7;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(11, 123, 232, 0.45);
+        }
         .btn-gold {
             background: #F5A623;
             color: #422006;
@@ -236,12 +236,10 @@
                 </div>
 
                 <div class="hidden md:flex items-center gap-3">
-                    <!-- TOMBOL LOGIN PENULIS BARU -->
                     <a href="author/author-login.html" class="text-sky-700 bg-sky-50 hover:bg-sky-100 px-5 py-2.5 rounded-full text-sm font-bold transition flex items-center gap-2">
                         <i class="fa-solid fa-user-pen"></i>
                         <span>Login Penulis</span>
                     </a>
-                    
                     <a href="kirim-naskah.html" class="btn-gold px-5 py-2.5 rounded-full text-sm flex items-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>Kirim Naskah</span>
@@ -261,11 +259,9 @@
             <a href="blog.html" class="block px-4 py-2.5 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">Blog</a>
             <a href="tentang.html" class="block px-4 py-2.5 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">Tentang</a>
             <a href="kontak.html" class="block px-4 py-2.5 text-slate-700 hover:bg-sky-50 rounded-xl font-medium">Kontak</a>
-            <!-- TOMBOL LOGIN MOBILE BARU -->
             <a href="author/author-login.html" class="block text-center bg-sky-50 text-sky-700 px-5 py-3 rounded-xl text-sm font-bold mt-2">
                 <i class="fa-solid fa-user-pen mr-1"></i> Login Penulis
             </a>
-
             <a href="kirim-naskah.html" class="block text-center btn-gold px-5 py-3 rounded-xl text-sm font-bold mt-2">
                 <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Naskah
             </a>
@@ -611,7 +607,6 @@
 
             <!-- Grid Buku Dinamis dari Supabase -->
             <div id="booksGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-6">
-                <!-- Loading skeleton -->
                 <div>
                     <div class="skeleton aspect-[2/3] rounded-xl"></div>
                     <div class="skeleton h-4 w-3/4 mt-3"></div>
@@ -804,7 +799,7 @@
         </div>
     </section>
 
-    <!-- TESTIMONI -->
+    <!-- TESTIMONI (SLIDER OTOMATIS) -->
     <section class="py-16 md:py-24 bg-sky-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-12 md:mb-16">
@@ -820,14 +815,38 @@
                 </p>
             </div>
 
-            <!-- Grid Testimoni Dinamis -->
-            <div id="testimonialsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                <!-- Placeholder Loading -->
-                <div class="card-lift bg-white rounded-3xl p-7 border border-sky-100 relative col-span-full">
-                    <div class="skeleton h-4 w-1/4 mb-4"></div>
-                    <div class="skeleton h-16 w-full mb-4"></div>
-                    <div class="skeleton h-10 w-1/2"></div>
+            <!-- Slider Wrapper -->
+            <div class="relative">
+                <div id="testimonialsSlider" class="overflow-hidden px-1">
+                    <div id="testimonialsTrack" class="flex transition-transform duration-700 ease-in-out">
+                        <!-- Placeholder Loading -->
+                        <div class="w-full flex-shrink-0 px-2 md:px-3">
+                            <div class="card-lift bg-white rounded-3xl p-7 border border-sky-100 relative">
+                                <div class="skeleton h-4 w-1/4 mb-4"></div>
+                                <div class="skeleton h-16 w-full mb-4"></div>
+                                <div class="skeleton h-10 w-1/2"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Tombol Navigasi -->
+                <button id="testiPrev" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-4 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg border border-sky-100 text-sky-600 hover:bg-sky-50 flex items-center justify-center z-10 transition">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button id="testiNext" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-4 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg border border-sky-100 text-sky-600 hover:bg-sky-50 flex items-center justify-center z-10 transition">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <!-- Indikator Dots -->
+                <div id="testiDots" class="flex justify-center gap-2 mt-8"></div>
+            </div>
+
+            <div class="text-center mt-10">
+                <a href="testimoni.html" class="inline-flex items-center gap-2 text-sky-600 font-bold text-sm hover:gap-3 transition-all">
+                    <span>Lihat Semua Testimoni</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
             </div>
         </div>
     </section>
@@ -870,9 +889,8 @@
                 </div>
             </div>
 
-            <!-- Grid Mitra Dinamis (dari tabel `partners`) -->
+            <!-- Grid Mitra Dinamis -->
             <div id="partnersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                <!-- Loading skeleton -->
                 <div class="skeleton h-24 rounded-2xl"></div>
                 <div class="skeleton h-24 rounded-2xl"></div>
                 <div class="skeleton h-24 rounded-2xl"></div>
@@ -1122,7 +1140,6 @@
 
                 if (!email) return;
 
-                // Simple email validation
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 if (!emailRegex.test(email)) {
                     showSubMsg('Format email tidak valid.', 'error');
@@ -1155,7 +1172,6 @@
                 subBtn.disabled = false;
                 subBtn.innerHTML = originalHTML;
 
-                // Auto-hide message after 5 seconds
                 setTimeout(() => {
                     subMsg.classList.add('hidden');
                 }, 5000);
@@ -1177,7 +1193,6 @@
                 const result = await getPartners();
 
                 if (!result.success || result.data.length === 0) {
-                    // Kalau kosong, sembunyikan grid
                     grid.innerHTML = '';
                     grid.style.display = 'none';
                     return;
@@ -1227,12 +1242,10 @@
             }
         }
 
-        // Panggil setelah halaman load
         loadPartners();
     </script>
 
     <script>
-
         // ========================================
         // LOAD BOOKS (Portofolio Dinamis)
         // ========================================
@@ -1277,7 +1290,6 @@
                     const linkFisik = book.link_beli || 'https://lynk.id/karyakata';
                     const linkEbook = book.link_beli_ebook || 'https://lynk.id/karyakata';
 
-                    // Badge genre — warna berbeda per genre
                     const genreLabel = book.genre ? book.genre.charAt(0).toUpperCase() + book.genre.slice(1) : 'Lainnya';
                     const genreColors = {
                         fiksi: 'bg-sky-100 text-sky-700 border-sky-200',
@@ -1291,7 +1303,6 @@
 
                     const genreBadge = `<span class="absolute top-2 left-2 inline-flex items-center ${genreClass} border text-[9px] font-bold px-2 py-0.5 rounded-full z-10 uppercase tracking-wide">${genreLabel}</span>`;
 
-                    // Badge tipe di kanan atas
                     let tipeBadge = '';
                     if (isFisik && isEbook) {
                         tipeBadge = `<span class="absolute top-2 right-2 inline-flex items-center gap-0.5 bg-sky-500 text-white text-[8px] font-bold px-1.5 py-1 rounded-full z-10" title="Fisik & E-Book"><i class="fa-solid fa-book text-[6px]"></i><i class="fa-solid fa-tablet-screen-button text-[6px]"></i></span>`;
@@ -1301,7 +1312,6 @@
                         tipeBadge = `<span class="absolute top-2 right-2 inline-flex items-center gap-0.5 bg-sky-500 text-white text-[8px] font-bold px-1.5 py-1 rounded-full z-10" title="Buku Fisik"><i class="fa-solid fa-book text-[6px]"></i></span>`;
                     }
 
-                    // Featured badge di bawah genre
                     const featuredBadge = book.is_featured
                         ? `<span class="absolute top-9 left-2 inline-flex items-center gap-1 bg-gold-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full z-10"><i class="fa-solid fa-star text-[6px]"></i>PILIHAN</span>`
                         : '';
@@ -1319,7 +1329,6 @@
 
                     const bgStyle = coverUrl ? '' : 'background: linear-gradient(135deg, #0B7BE8, #0755A6);';
 
-                    // Harga — 1 baris
                     let hargaHtml = '';
                     if (isFisik && isEbook) {
                         if (hargaFisik === hargaEbook) {
@@ -1388,52 +1397,43 @@
             }
         }
 
-        // Panggil setelah halaman load
         loadBooks();
+    </script>
 
+    <script>
         // ========================================
-        // LOAD TESTIMONIALS (Dinamis)
+        // LOAD TESTIMONIALS (Slider Otomatis)
         // ========================================
-        async function loadTestimonials() {
-            const grid = document.getElementById('testimonialsGrid');
-            if (!grid) return;
+        let testimoniData = [];
+        let testiIndex = 0;
+        let testiPerSlide = 3;
+        let testiTimer = null;
 
-            try {
-                const { data, error } = await supabaseClient
-                    .from('testimonials')
-                    .select('*')
-                    .eq('is_published', true)
-                    .order('created_at', { ascending: false })
-                    .limit(3); // Tampilkan maksimal 3 di beranda
+        function getPerSlide() {
+            if (window.innerWidth < 768) return 1;
+            if (window.innerWidth < 1024) return 2;
+            return 3;
+        }
 
-                if (error) throw error;
+        function renderTestimoniSlide() {
+            const track = document.getElementById('testimonialsTrack');
+            const dots = document.getElementById('testiDots');
+            if (!track || testimoniData.length === 0) return;
 
-                if (!data || data.length === 0) {
-                    grid.innerHTML = `<div class="col-span-full text-center text-slate-500 py-8">Belum ada testimoni.</div>`;
-                    return;
-                }
+            testiPerSlide = getPerSlide();
+            const totalSlide = Math.ceil(testimoniData.length / testiPerSlide);
 
-                // Hitung Rata-rata Rating
-                let totalRating = 0;
-                data.forEach(t => totalRating += (t.rating || 5));
-                const avgRating = (totalRating / data.length).toFixed(1);
-                
-                // Update Rating di bagian Stats
-                const ratingEl = document.getElementById('statRating');
-                if (ratingEl) ratingEl.textContent = avgRating;
-                
-                // Update Rating di bagian Hero (Banner)
-                const heroRatingEl = document.getElementById('heroRating');
-                if (heroRatingEl) heroRatingEl.textContent = avgRating;
+            if (testiIndex >= totalSlide) testiIndex = 0;
+            if (testiIndex < 0) testiIndex = totalSlide - 1;
 
-                // Render Testimoni
-                grid.innerHTML = data.map(t => {
-                    const isGold = t.warna_avatar === 'gold';
-                    const bgColor = isGold ? 'from-gold-400 to-gold-600' : 'from-sky-400 to-sky-700';
-                    const quoteColor = isGold ? 'text-gold-100' : 'text-sky-100';
-                    
-                    return `
-                        <div class="card-lift bg-white rounded-3xl p-7 border border-sky-100 relative">
+            track.innerHTML = testimoniData.map(t => {
+                const isGold = t.warna_avatar === 'gold';
+                const bgColor = isGold ? 'from-gold-400 to-gold-600' : 'from-sky-400 to-sky-700';
+                const quoteColor = isGold ? 'text-gold-100' : 'text-sky-100';
+
+                return `
+                    <div class="testi-slide flex-shrink-0 px-2 md:px-3" style="width: ${100 / testiPerSlide}%;">
+                        <div class="card-lift bg-white rounded-3xl p-7 border border-sky-100 relative h-full">
                             <i class="fa-solid fa-quote-right absolute top-6 right-6 ${quoteColor} text-4xl"></i>
                             <div class="flex text-gold-500 text-sm mb-4">
                                 <i class="fa-solid fa-star"></i>
@@ -1455,19 +1455,93 @@
                                 </div>
                             </div>
                         </div>
-                    `;
-                }).join('');
+                    </div>
+                `;
+            }).join('');
+
+            track.style.transform = `translateX(-${testiIndex * 100}%)`;
+
+            dots.innerHTML = Array.from({ length: totalSlide }).map((_, i) => `
+                <button onclick="goToTestiSlide(${i})" class="w-2.5 h-2.5 rounded-full transition ${i === testiIndex ? 'bg-sky-500 w-6' : 'bg-sky-200 hover:bg-sky-300'}"></button>
+            `).join('');
+        }
+
+        function goToTestiSlide(i) {
+            testiIndex = i;
+            renderTestimoniSlide();
+            resetTestiTimer();
+        }
+
+        function nextTestiSlide() {
+            const totalSlide = Math.ceil(testimoniData.length / testiPerSlide);
+            testiIndex = (testiIndex + 1) % totalSlide;
+            renderTestimoniSlide();
+        }
+
+        function prevTestiSlide() {
+            const totalSlide = Math.ceil(testimoniData.length / testiPerSlide);
+            testiIndex = (testiIndex - 1 + totalSlide) % totalSlide;
+            renderTestimoniSlide();
+        }
+
+        function resetTestiTimer() {
+            if (testiTimer) clearInterval(testiTimer);
+            testiTimer = setInterval(nextTestiSlide, 5000);
+        }
+
+        async function loadTestimonials() {
+            const track = document.getElementById('testimonialsTrack');
+            if (!track) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('testimonials')
+                    .select('*')
+                    .eq('is_published', true)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    track.innerHTML = `<div class="w-full text-center text-slate-500 py-8">Belum ada testimoni.</div>`;
+                    return;
+                }
+
+                testimoniData = data;
+
+                let totalRating = 0;
+                data.forEach(t => totalRating += (t.rating || 5));
+                const avgRating = (totalRating / data.length).toFixed(1);
+
+                const ratingEl = document.getElementById('statRating');
+                if (ratingEl) ratingEl.textContent = avgRating;
+                const heroRatingEl = document.getElementById('heroRating');
+                if (heroRatingEl) heroRatingEl.textContent = avgRating;
+
+                renderTestimoniSlide();
+                resetTestiTimer();
 
             } catch (err) {
                 console.error('Load testimonials error:', err);
-                grid.innerHTML = '';
-                grid.style.display = 'none';
+                track.innerHTML = '';
             }
         }
 
-        // Panggil setelah halaman load
-        loadTestimonials();
+        document.getElementById('testiNext')?.addEventListener('click', () => { nextTestiSlide(); resetTestiTimer(); });
+        document.getElementById('testiPrev')?.addEventListener('click', () => { prevTestiSlide(); resetTestiTimer(); });
 
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (testimoniData.length > 0) renderTestimoniSlide();
+            }, 250);
+        });
+
+        loadTestimonials();
+    </script>
+
+    <script>
         // ========================================
         // LOAD BANNER PROMO
         // ========================================
@@ -1489,10 +1563,10 @@
                 if (error) throw error;
 
                 if (data) {
-                    const imgUrl = data.gambar_url.startsWith('http') 
-                        ? data.gambar_url 
+                    const imgUrl = data.gambar_url.startsWith('http')
+                        ? data.gambar_url
                         : supabaseClient.storage.from('banners').getPublicUrl(data.gambar_url).data.publicUrl;
-                    
+
                     imageEl.src = imgUrl;
                     linkEl.href = data.link_url || '#';
                     section.classList.remove('hidden');
@@ -1545,7 +1619,6 @@
             }
 
             if (currentValidateTab === 'isbn') {
-                // ISBN → buka Google Search
                 const cleanIsbn = input.replace(/\s/g, '');
                 const url = 'https://www.google.com/search?q=ISBN+' + encodeURIComponent(cleanIsbn);
                 window.open(url, '_blank');
@@ -1553,7 +1626,6 @@
                 showValidateResult('🔍 Membuka pencarian ISBN di Google...', 'info');
 
             } else {
-                // QRCBN → validasi format, lalu buka qrcbn.com
                 const cleanQrcbn = input.trim();
                 const qrcbnRegex = /^\d{2}-\d{4}-\d{4}-\d{3}$/;
 
@@ -1596,13 +1668,11 @@
                 `;
             }
 
-            // Auto-hide after 5s
             setTimeout(() => {
                 result.classList.add('hidden');
             }, 5000);
         }
 
-        // Enter key handler
         document.getElementById('validateInput')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
