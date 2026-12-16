@@ -5,7 +5,20 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-Deno.serve(async (req) => {
+const BUCKET = 'certificate-assets'
+
+// Ambil nama file dari URL storage. Mengembalikan null jika URL bukan milik bucket ini
+// (misalnya link Google Drive), supaya tidak salah hapus.
+function storagePathFromUrl(url: string | null): string | null {
+  if (!url) return null
+  const marker = `/${BUCKET}/`
+  const idx = url.indexOf(marker)
+  if (idx === -1) return null
+  const path = url.slice(idx + marker.length).split('?')[0]
+  return path ? decodeURIComponent(path) : null
+}
+
+Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
@@ -18,37 +31,43 @@ Deno.serve(async (req) => {
 
     const now = new Date().toISOString()
 
-    const { data: expiredBatches } = await supabase
+    const { data: expiredBatches, error: batchErr } = await supabase
       .from('certificate_batches')
-      .select('id, cover_url, qr_url')
+      .select('id, cover_url, qr_url, ebook_url')
       .lt('expires_at', now)
+    if (batchErr) throw batchErr
 
-    const { data: expiredAuthors } = await supabase
+    const { data: expiredAuthors, error: authorErr } = await supabase
       .from('certificate_authors')
       .select('id')
       .lt('expires_at', now)
+    if (authorErr) throw authorErr
 
     const filesToRemove: string[] = []
     for (const b of expiredBatches || []) {
-      for (const url of [b.cover_url, b.qr_url]) {
-        if (url) {
-          const path = url.split('/certificate-assets/').pop()
-          if (path) filesToRemove.push(decodeURIComponent(path))
-        }
+      for (const url of [b.cover_url, b.qr_url, b.ebook_url]) {
+        const path = storagePathFromUrl(url)
+        if (path) filesToRemove.push(path)
       }
     }
     if (filesToRemove.length > 0) {
-      await supabase.storage.from('certificate-assets').remove(filesToRemove)
+      const { error: rmErr } = await supabase.storage.from(BUCKET).remove(filesToRemove)
+      if (rmErr) throw rmErr
     }
 
     if ((expiredAuthors || []).length > 0) {
-      await supabase.from('certificate_authors').delete().lt('expires_at', now)
+      const { error: delAuthorErr } = await supabase
+        .from('certificate_authors')
+        .delete()
+        .lt('expires_at', now)
+      if (delAuthorErr) throw delAuthorErr
     }
 
-    const { count: deletedBatches } = await supabase
+    const { count: deletedBatches, error: delBatchErr } = await supabase
       .from('certificate_batches')
       .delete({ count: 'exact' })
       .lt('expires_at', now)
+    if (delBatchErr) throw delBatchErr
 
     return new Response(
       JSON.stringify({
