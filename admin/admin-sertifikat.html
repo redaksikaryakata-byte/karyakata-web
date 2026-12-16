@@ -471,7 +471,7 @@
             ctx.fillText(text, cfg.x, cfg.y, cfg.maxWidth);
         }
 
-        drawText(LAYOUT.nomorSurat, `NO: ${data.nomorSurat}`);
+        drawText(LAYOUT.nomorSurat, `NO: ${String(data.nomorSurat).replace(/^\s*no\s*[:.]\s*/i, '')}`);
         drawFitText(LAYOUT.namaPenulis, data.namaPenulis.toUpperCase());
 
         // ---- Paragraf (otomatis mengecil jika judul sangat panjang)
