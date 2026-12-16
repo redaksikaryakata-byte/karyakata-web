@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Halaman Penulis — Karyakata.id</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                sky: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#4A9EF0', 500: '#0B7BE8', 600: '#0967C7', 700: '#0755A6', 800: '#064485', 900: '#053364' },
+                gold: { 100: '#FEF3E2', 400: '#F8B84A', 500: '#F5A623', 600: '#D98B0E', 700: '#A86B0A' }
+            }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s ease; border: none; white-space: nowrap; text-decoration: none; }
+        .btn-primary { background: #0B7BE8; color: white; }
+        .btn-primary:hover { background: #0967C7; }
+        .btn-primary:disabled { background: #93C5FD; cursor: wait; }
+        .btn-outline { background: white; color: #0B7BE8; border: 2px solid #BFDBFE; }
+        .btn-outline:hover { border-color: #0B7BE8; }
+        .btn-outline:disabled { opacity: .6; cursor: wait; }
+        .form-input { width: 100%; padding: 13px 16px; border: 2px solid #E2E8F0; border-radius: 12px; font-size: 15px; outline: none; transition: border .2s; text-align: center; }
+        .form-input:focus { border-color: #0B7BE8; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 16px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center gap-3">
+            <img src="assets/img/logo.png" alt="Karyakata" class="h-9 w-auto" onerror="this.style.display='none'" />
+            <span class="font-display text-lg font-black leading-none"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
+
+        <!-- GERBANG: input QRCBN/ISBN -->
+        <section id="gate" class="hidden">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 md:p-10 text-center shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-4 text-2xl"><i class="fa-solid fa-feather-pointed"></i></div>
+                <h1 class="font-display text-2xl font-black text-slate-800 mb-2">Halaman Penulis</h1>
+                <p class="text-sm text-slate-500 max-w-md mx-auto">Masukkan kode <b>QRCBN/ISBN</b> buku Anda yang diberikan penerbit untuk melihat informasi terbit dan mengunduh sertifikat.</p>
+                <form id="gateForm" class="mt-6 max-w-md mx-auto" autocomplete="off">
+                    <input type="text" id="isbnInput" class="form-input" placeholder="Contoh: 62-2745-4041-236" required />
+                    <button type="submit" id="gateBtn" class="btn btn-primary w-full mt-3">
+                        <i class="fa-solid fa-unlock-keyhole"></i> <span>Buka Halaman Penulis</span>
+                    </button>
+                    <p id="gateError" class="hidden mt-3 text-sm text-red-500"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- LOADING -->
+        <section id="loading" class="hidden space-y-3">
+            <div class="skeleton h-28 w-full"></div>
+            <div class="skeleton h-56 w-full"></div>
+            <div class="skeleton h-40 w-full"></div>
+        </section>
+
+        <!-- HALAMAN PENULIS (diisi lewat JavaScript) -->
+        <section id="portal" class="hidden space-y-5"></section>
+    </main>
+
+    <footer class="py-6 text-center text-[11px] text-slate-400">
+        © Karyakata Publishing · www.karyakata.id
+    </footer>
+
+    <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/certificate-render.js?v=1"></script>
+
+    <script>
+    let book = null;
+    let authors = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // Hanya izinkan link http/https (mencegah link berbahaya)
+    function safeUrl(u) {
+        if (!u) return '';
+        try {
+            const x = new URL(String(u).trim());
+            return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '';
+        } catch (e) { return ''; }
+    }
+
+    function showToast(message, type = 'info') {
+        const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500' };
+        const toast = document.createElement('div');
+        toast.className = `${colors[type] || colors.info} text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold max-w-sm`;
+        toast.textContent = message;
+        $('toastWrap').appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3500);
+    }
+
+    function show(which) {
+        ['gate', 'loading', 'portal'].forEach(id => $(id).classList.toggle('hidden', id !== which));
+    }
+
+    function showGate(message) {
+        show('gate');
+        const err = $('gateError');
+        if (message) { err.textContent = message; err.classList.remove('hidden'); }
+        else { err.classList.add('hidden'); }
+    }
+
+    // ---------- Komponen tampilan ----------
+    function actionCard(url, icon, title, sub) {
+        const u = safeUrl(url);
+        if (!u) {
+            return `
+                <div class="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 opacity-80">
+                    <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-400 flex items-center justify-center shrink-0"><i class="${icon}"></i></div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-slate-500">${title}</p>
+                        <p class="text-[11px] text-slate-400">Belum tersedia</p>
+                    </div>
+                </div>`;
+        }
+        return `
+            <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-3 rounded-2xl border border-sky-100 bg-white hover:border-sky-400 hover:shadow-md transition px-4 py-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><i class="${icon}"></i></div>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-800">${title}</p>
+                    <p class="text-[11px] text-slate-500">${sub}</p>
+                </div>
+                <i class="fa-solid fa-arrow-up-right-from-square ml-auto text-xs text-slate-300 group-hover:text-sky-500"></i>
+            </a>`;
+    }
+
+    function socialButton(url, icon, label) {
+        const u = safeUrl(url);
+        if (!u) return '';
+        return `
+            <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                <i class="${icon}"></i> <span>${label}</span>
+            </a>`;
+    }
+
+    function renderPortal() {
+        const b = book;
+        const exp = new Date(b.expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const coverUrl = safeUrl(b.cover_url);
+
+        const socials = [
+            socialButton(b.instagram_url, 'fa-brands fa-instagram', 'Kunjungi Instagram'),
+            socialButton(b.website_url, 'fa-solid fa-globe', 'Kunjungi Website'),
+            socialButton(b.channel_url, 'fa-solid fa-tower-broadcast', 'Gabung Saluran')
+        ].join('');
+
+        $('portal').innerHTML = `
+            <div class="rounded-3xl bg-gradient-to-br from-sky-500 to-sky-700 text-white p-6 md:p-8 shadow-lg">
+                <p class="inline-flex items-center gap-2 bg-white/15 text-[11px] font-bold tracking-wider px-3 py-1 rounded-full mb-3">
+                    <i class="fa-solid fa-circle-check"></i> BUKU TELAH TERBIT
+                </p>
+                <h1 class="font-display text-2xl md:text-3xl font-black leading-tight">Selamat! Buku Anda sudah terbit.</h1>
+                <p class="text-sm text-sky-100 mt-2">Terima kasih telah menerbitkan karya bersama Karyakata Publishing.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6">
+                <div class="flex flex-col sm:flex-row gap-5">
+                    ${coverUrl ? `
+                    <div class="shrink-0 mx-auto sm:mx-0">
+                        <img src="${escapeHtml(coverUrl)}" alt="Cover ${escapeHtml(b.judul_buku)}" class="w-44 md:w-48 rounded-2xl border-4 border-slate-200 shadow-md" onerror="this.parentElement.style.display='none'" />
+                    </div>` : ''}
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-bold text-sky-600 tracking-widest mb-1">INFORMASI BUKU</p>
+                        <h2 class="font-display text-xl md:text-2xl font-black text-slate-800 leading-snug mb-4">${escapeHtml(b.judul_buku)}</h2>
+                        <dl class="space-y-2 text-sm">
+                            <div><dt class="text-[11px] font-bold text-slate-400">KODE QRCBN / ISBN</dt><dd class="font-bold text-slate-800 font-mono">${escapeHtml(b.qrcbn_isbn)}</dd></div>
+                            <div><dt class="text-[11px] font-bold text-slate-400">TANGGAL TERBIT</dt><dd class="font-semibold text-slate-700">${escapeHtml(formatDateID(b.tanggal_terbit))}</dd></div>
+                            <div><dt class="text-[11px] font-bold text-slate-400">NOMOR SURAT</dt><dd class="font-semibold text-slate-700">${escapeHtml(b.nomor_surat)}</dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-1 gap-3 mt-6 pt-5 border-t border-slate-100">
+                    ${actionCard(b.bookstore_url, 'fa-solid fa-store', 'Bookstore Karyakata', 'Lihat buku Anda di toko buku Karyakata')}
+                    ${actionCard(b.bukti_terbit_url, 'fa-solid fa-certificate', 'Bukti Terbit di Laman QRCBN', 'Buka bukti terbit resmi buku Anda')}
+                    ${actionCard(b.ebook_url, 'fa-solid fa-book-open', 'Unduh E-Book', 'Unduh versi digital buku Anda')}
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6">
+                <h2 class="font-display font-black text-slate-800 mb-1">Sertifikat Penulis</h2>
+                <p class="text-xs text-slate-500 mb-4">Pilih nama Anda lalu klik <b>Unduh PDF</b>.</p>
+                <div id="authorsList" class="space-y-2">
+                    ${authors.map(a => `
+                        <div class="flex items-center justify-between gap-3 border border-slate-200 rounded-xl px-4 py-3">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(a.nama_lengkap)}</p>
+                                <p class="text-[10px] text-slate-400 font-mono">${escapeHtml(a.kode_unik)}</p>
+                            </div>
+                            <button class="btn btn-outline author-dl" data-id="${escapeHtml(a.id)}">
+                                <i class="fa-solid fa-file-pdf"></i> <span>Unduh PDF</span>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                ${authors.length > 1 ? `
+                <div class="mt-5 pt-5 border-t border-slate-100">
+                    <button id="zipBtn" class="btn btn-primary w-full">
+                        <i class="fa-solid fa-file-zipper"></i> <span>Unduh Semua (ZIP)</span>
+                    </button>
+                </div>` : ''}
+                <p class="text-[11px] text-slate-400 mt-4">Sertifikat dibuat otomatis di perangkat Anda. Prosesnya mungkin butuh beberapa detik.</p>
+            </div>
+
+            ${socials ? `
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6 text-center">
+                <h2 class="font-display font-black text-slate-800 mb-1">Tetap Terhubung dengan Karyakata</h2>
+                <p class="text-xs text-slate-500 mb-4">Ikuti kabar terbaru, info event, dan peluang menulis berikutnya.</p>
+                <div class="flex flex-wrap justify-center gap-3">${socials}</div>
+            </div>` : ''}
+
+            <div class="text-center space-y-2">
+                <p class="inline-flex items-center gap-1.5 bg-gold-100 text-gold-700 text-[11px] font-bold px-3 py-1 rounded-full">
+                    <i class="fa-regular fa-clock"></i> Halaman ini aktif sampai ${escapeHtml(exp)}
+                </p>
+                <div><button id="backBtn" class="text-xs text-slate-400 hover:text-sky-600 underline">Cari buku lain</button></div>
+            </div>
+        `;
+        show('portal');
+        window.scrollTo({ top: 0 });
+    }
+
+    // ---------- Memuat data ----------
+    function applyResult(data) {
+        if (!data || !data.batch) return false;
+        book = data.batch;
+        authors = data.authors || [];
+        renderPortal();
+        return true;
+    }
+
+    async function loadByIsbn(isbn) {
+        show('loading');
+        try {
+            const { data, error } = await supabaseClient.rpc('get_book_by_isbn', { p_isbn: isbn });
+            if (error) throw error;
+            if (!applyResult(data)) {
+                showGate('QRCBN/ISBN tidak ditemukan atau masa aktif halaman sudah berakhir. Pastikan penulisannya sesuai yang diberikan penerbit.');
+            }
+        } catch (err) {
+            console.error(err);
+            showGate('Terjadi kesalahan saat memuat data. Silakan coba lagi nanti.');
+        }
+    }
+
+    async function loadByToken(token) {
+        show('loading');
+        try {
+            const { data, error } = await supabaseClient.rpc('get_shared_certificate_batch', { p_token: token });
+            if (error) throw error;
+            if (!applyResult(data)) {
+                showGate('Link tidak valid atau sudah kedaluwarsa. Anda juga bisa masuk dengan memasukkan kode QRCBN/ISBN buku Anda.');
+            }
+        } catch (err) {
+            console.error(err);
+            showGate('Terjadi kesalahan saat memuat data. Silakan coba lagi nanti.');
+        }
+    }
+
+    // ---------- Interaksi ----------
+    $('gateForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isbn = $('isbnInput').value.trim();
+        if (!isbn) return;
+        const btn = $('gateBtn');
+        btn.disabled = true;
+        await loadByIsbn(isbn);
+        btn.disabled = false;
+    });
+
+    $('portal').addEventListener('click', async (e) => {
+        const dl = e.target.closest('.author-dl');
+        if (dl) {
+            const author = authors.find(a => a.id === dl.dataset.id);
+            if (!author) return;
+            const label = dl.querySelector('span');
+            const old = label.textContent;
+            dl.disabled = true;
+            label.textContent = 'Memproses...';
+            try {
+                await downloadCertificatePdf(book, author);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat sertifikat. Silakan coba lagi.', 'error');
+            }
+            dl.disabled = false;
+            label.textContent = old;
+            return;
+        }
+
+        if (e.target.closest('#zipBtn')) {
+            const btn = $('zipBtn');
+            const label = btn.querySelector('span');
+            const old = label.textContent;
+            btn.disabled = true;
+            try {
+                await downloadCertificateZip(book, authors, (i, n) => { label.textContent = `Memproses ${i}/${n}...`; });
+                showToast('ZIP berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat ZIP. Silakan coba lagi.', 'error');
+            }
+            btn.disabled = false;
+            label.textContent = old;
+            return;
+        }
+
+        if (e.target.closest('#backBtn')) {
+            history.replaceState(null, '', window.location.pathname);
+            book = null; authors = [];
+            $('isbnInput').value = '';
+            showGate();
+        }
+    });
+
+    // ---------- Mulai ----------
+    (function init() {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('t');
+        const isbn = params.get('isbn');
+        const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (token && uuidRe.test(token)) { loadByToken(token); return; }
+        if (isbn) { $('isbnInput').value = isbn; loadByIsbn(isbn); return; }
+        showGate();
+    })();
+    </script>
+</body>
+</html>

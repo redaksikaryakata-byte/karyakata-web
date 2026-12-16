@@ -168,6 +168,53 @@
                             </div>
                         </div>
 
+                        <div class="border-t border-slate-100 pt-4">
+                            <p class="text-xs font-bold text-slate-700">Informasi Terbit &amp; Tautan <span class="text-slate-400 font-normal">(opsional, bisa diisi atau diubah nanti lewat tombol "Edit Tautan")</span></p>
+                            <div class="grid md:grid-cols-2 gap-4 mt-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Bookstore Karyakata</label>
+                                    <input type="text" id="bookstoreUrl" class="form-input" placeholder="https://..." />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Bukti Terbit di Laman QRCBN</label>
+                                    <input type="text" id="buktiTerbitUrl" class="form-input" placeholder="https://..." />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Unduh E-Book</label>
+                                    <input type="text" id="ebookUrl" class="form-input" placeholder="https://drive.google.com/..." />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">atau Unggah File E-Book <span class="text-slate-400 font-normal">(PDF/EPUB, jika diisi menggantikan link)</span></label>
+                                    <input type="file" id="ebookFile" accept=".pdf,.epub,application/pdf,application/epub+zip" class="form-input" />
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Instagram</label>
+                                    <input type="text" id="instagramUrl" class="form-input" placeholder="https://instagram.com/..." />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Website</label>
+                                    <input type="text" id="websiteUrl" class="form-input" placeholder="https://www.karyakata.id" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Link Saluran</label>
+                                    <input type="text" id="channelUrl" class="form-input" placeholder="https://whatsapp.com/channel/..." />
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-2">Link Instagram, Website, dan Saluran otomatis terisi dari batch terakhir.</p>
+                            <div class="mt-4 max-w-xs">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Masa Aktif Halaman Penulis</label>
+                                <select id="masaAktif" class="form-input">
+                                    <option value="7">7 hari</option>
+                                    <option value="30" selected>30 hari</option>
+                                    <option value="90">90 hari</option>
+                                    <option value="365">1 tahun</option>
+                                </select>
+                                <p class="text-[10px] text-slate-500 mt-1">Setelah masa aktif habis, data dan halaman penulis dihapus otomatis.</p>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="flex items-center justify-between mb-2">
                                 <label class="block text-xs font-bold text-slate-700">Daftar Nama Penulis <span class="text-red-500">*</span></label>
@@ -196,10 +243,16 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div>
-                            <h2 class="font-display font-black text-slate-800">Sertifikat Tersimpan (7 Hari)</h2>
-                            <p class="text-[11px] text-slate-500">Data otomatis dihapus setelah kedaluwarsa.</p>
+                            <h2 class="font-display font-black text-slate-800">Batch Sertifikat &amp; Halaman Penulis</h2>
+                            <p class="text-[11px] text-slate-500">Data otomatis dihapus setelah masa aktif habis.</p>
                         </div>
                         <button id="reloadBatchesBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                    <div class="mb-4 flex flex-wrap items-center gap-2 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
+                        <i class="fa-solid fa-link text-sky-500 text-xs"></i>
+                        <span class="text-[11px] text-slate-600">Halaman akses penulis (via QRCBN/ISBN):</span>
+                        <code id="portalUrlText" class="text-[11px] font-bold text-sky-700 break-all"></code>
+                        <button type="button" id="copyPortalBtn" class="btn btn-outline text-xs ml-auto"><i class="fa-regular fa-copy"></i> Salin</button>
                     </div>
                     <div id="batchesList" class="space-y-3">
                         <div class="skeleton h-20 w-full"></div>
@@ -231,10 +284,60 @@
         </div>
     </div>
 
+    <!-- EDIT TAUTAN MODAL -->
+    <div id="editModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl p-4 md:p-6">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="font-display font-black text-slate-800">Edit Tautan &amp; Informasi Terbit</h3>
+                <button type="button" id="closeEditBtn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="editTitle" class="text-xs text-slate-500 mb-4"></p>
+            <form id="editLinksForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Bookstore Karyakata</label>
+                        <input type="text" id="editBookstore" class="form-input" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Bukti Terbit di Laman QRCBN</label>
+                        <input type="text" id="editBukti" class="form-input" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Unduh E-Book</label>
+                        <input type="text" id="editEbookUrl" class="form-input" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">atau Unggah File E-Book Baru</label>
+                        <input type="file" id="editEbookFile" accept=".pdf,.epub,application/pdf,application/epub+zip" class="form-input" />
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Instagram</label>
+                        <input type="text" id="editInstagram" class="form-input" placeholder="https://instagram.com/..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Website</label>
+                        <input type="text" id="editWebsite" class="form-input" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Link Saluran</label>
+                        <input type="text" id="editChannel" class="form-input" placeholder="https://..." />
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 justify-end pt-2">
+                    <button type="button" id="cancelEditBtn" class="btn btn-outline px-5 py-2.5 text-sm">Batal</button>
+                    <button type="submit" id="saveEditBtn" class="btn btn-primary px-5 py-2.5 text-sm"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
 
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/supabase-client.js"></script>
+    <script src="../assets/js/certificate-render.js?v=1"></script>
 
     <script>
     // ========================================
@@ -247,27 +350,6 @@
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebarOverlay');
     const toastWrap = document.getElementById('toastWrap');
-
-    const TEMPLATE_URL = '../assets/img/template-sertifikat.png';
-
-    // ========================================
-    // LAYOUT SERTIFIKAT
-    // Kanvas 1240 x 1754 px (diukur dari desain Canva).
-    // x = geser ke kanan, y = geser ke bawah.
-    // Untuk menggeser elemen, ubah angkanya sedikit (5 - 10 px).
-    // ========================================
-    const LAYOUT = {
-        canvasWidth: 1240,
-        canvasHeight: 1754,
-        nomorSurat:  { x: 113, y: 412, size: 34, weight: '600', color: '#7a6b6e', align: 'left', maxWidth: 680 },
-        namaPenulis: { x: 118, y: 594, size: 60, minSize: 36, weight: '800', color: '#7a6b6e', align: 'left', maxWidth: 670 },
-        cover:       { x: 805, y: 113, w: 369, h: 495, radius: 34, borderWidth: 6, borderColor: '#85707a' },
-        paragraf:    { x: 113, y: 699, size: 32, minSize: 22, weight: '600', color: '#7a6b6e', maxWidth: 700, lineHeightRatio: 1.53, maxBottom: 1020 },
-        tanggalKota: { x: 113, y: 1069, size: 32, weight: '800', color: '#7a6b6e', align: 'left' },
-        qr:          { x: 830, y: 679, w: 327, h: 344 },
-        qrcbnLabel:  { x: 990, y: 1073, size: 36, weight: '800', color: '#7a6b6e', align: 'center' },
-        qrcbnNilai:  { x: 990, y: 1128, size: 32, weight: '800', color: '#7a6b6e', align: 'center' }
-    };
 
     function showToast(message, type = 'info') {
         const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500', warning: 'bg-gold-500' };
@@ -282,12 +364,6 @@
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function formatDateID(dateStr) {
-        if (!dateStr) return '';
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
     async function checkAuth() {
@@ -358,156 +434,6 @@
         return `KK-${year}-${String(base).padStart(4, '0')}`;
     }
 
-    function loadImage(src) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => resolve(img);
-            img.onerror = reject;
-            img.src = src;
-        });
-    }
-
-    // Memecah teks menjadi baris-baris sesuai lebar maksimum
-    function wrapLines(ctx, text, maxWidth) {
-        const words = String(text).split(' ');
-        const lines = [];
-        let line = '';
-        for (const w of words) {
-            const test = line ? line + ' ' + w : w;
-            if (ctx.measureText(test).width > maxWidth && line) {
-                lines.push(line);
-                line = w;
-            } else {
-                line = test;
-            }
-        }
-        if (line) lines.push(line);
-        return lines;
-    }
-
-    function roundedRectPath(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-    }
-
-    async function renderCertificateCanvas(data) {
-        // Pastikan font sudah siap sebelum menggambar
-        await Promise.all([
-            document.fonts.load('600 32px Inter'),
-            document.fonts.load('800 32px Inter')
-        ]);
-
-        const templateImg = await loadImage(TEMPLATE_URL);
-        const coverImg = data.coverUrl ? await loadImage(data.coverUrl) : null;
-        const qrImg = data.qrUrl ? await loadImage(data.qrUrl) : null;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = LAYOUT.canvasWidth;
-        canvas.height = LAYOUT.canvasHeight;
-        const ctx = canvas.getContext('2d');
-
-        ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
-
-        // ---- Cover buku (dipotong mengikuti kotak, sudut membulat, ada bingkai)
-        if (coverImg) {
-            const { x, y, w, h, radius, borderWidth, borderColor } = LAYOUT.cover;
-            ctx.save();
-            roundedRectPath(ctx, x, y, w, h, radius);
-            ctx.clip();
-            const imgRatio = coverImg.width / coverImg.height;
-            const boxRatio = w / h;
-            let dw, dh, dx, dy;
-            if (imgRatio > boxRatio) { dh = h; dw = h * imgRatio; dx = x - (dw - w) / 2; dy = y; }
-            else { dw = w; dh = w / imgRatio; dx = x; dy = y - (dh - h) / 2; }
-            ctx.drawImage(coverImg, dx, dy, dw, dh);
-            ctx.restore();
-
-            ctx.save();
-            roundedRectPath(ctx, x + borderWidth / 2, y + borderWidth / 2, w - borderWidth, h - borderWidth, radius);
-            ctx.lineWidth = borderWidth;
-            ctx.strokeStyle = borderColor;
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // ---- QR / barcode (dipasang utuh, tidak terpotong)
-        if (qrImg) {
-            const { x, y, w, h } = LAYOUT.qr;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(x, y, w, h);
-            const s = Math.min(w / qrImg.width, h / qrImg.height);
-            const dw = qrImg.width * s;
-            const dh = qrImg.height * s;
-            ctx.drawImage(qrImg, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-        }
-
-        // ---- Teks satu baris
-        function drawText(cfg, text) {
-            ctx.font = `${cfg.weight} ${cfg.size}px Inter, Arial, sans-serif`;
-            ctx.fillStyle = cfg.color;
-            ctx.textAlign = cfg.align;
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(text, cfg.x, cfg.y, cfg.maxWidth);
-        }
-
-        // ---- Nama penulis: otomatis mengecil jika terlalu panjang
-        function drawFitText(cfg, text) {
-            let size = cfg.size;
-            ctx.textAlign = cfg.align;
-            ctx.fillStyle = cfg.color;
-            ctx.textBaseline = 'alphabetic';
-            while (size > cfg.minSize) {
-                ctx.font = `${cfg.weight} ${size}px Inter, Arial, sans-serif`;
-                if (ctx.measureText(text).width <= cfg.maxWidth) break;
-                size -= 2;
-            }
-            ctx.font = `${cfg.weight} ${size}px Inter, Arial, sans-serif`;
-            ctx.fillText(text, cfg.x, cfg.y, cfg.maxWidth);
-        }
-
-        drawText(LAYOUT.nomorSurat, `NO: ${String(data.nomorSurat).replace(/^\s*no\s*[:.]\s*/i, '')}`);
-        drawFitText(LAYOUT.namaPenulis, data.namaPenulis.toUpperCase());
-
-        // ---- Paragraf (otomatis mengecil jika judul sangat panjang)
-        const P = LAYOUT.paragraf;
-        const paras = [
-            `sebagai penulis pada buku yang berjudul “${data.judulBuku}” dengan nomor buku:`,
-            `${data.qrcbnIsbn} yang diterbitkan oleh CV KARYAKATA PUBLISHING tahun ${data.tahunTerbit}.`
-        ];
-        let size = P.size;
-        let lines = [];
-        while (true) {
-            ctx.font = `${P.weight} ${size}px Inter, Arial, sans-serif`;
-            lines = paras.flatMap(t => wrapLines(ctx, t, P.maxWidth));
-            const lastY = P.y + (lines.length - 1) * size * P.lineHeightRatio;
-            if (lastY <= P.maxBottom || size <= P.minSize) break;
-            size -= 1;
-        }
-        ctx.fillStyle = P.color;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
-        lines.forEach((ln, i) => ctx.fillText(ln, P.x, P.y + i * size * P.lineHeightRatio));
-
-        drawText(LAYOUT.tanggalKota, `Gorontalo, ${data.tanggalKeluar}`);
-        drawText(LAYOUT.qrcbnLabel, 'QRCBN');
-        drawText(LAYOUT.qrcbnNilai, data.qrcbnIsbn);
-
-        return canvas;
-    }
-
-    async function canvasToPdfBlob(canvas) {
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, canvas.width, canvas.height);
-        return pdf.output('blob');
-    }
-
     function openPreview(canvas, title) {
         const modal = document.getElementById('previewModal');
         const previewCanvas = document.getElementById('previewCanvas');
@@ -531,6 +457,44 @@
     });
 
     // ========================================
+    // HELPER LINK
+    // ========================================
+    function normalizeUrl(value, label) {
+        const v = String(value || '').trim();
+        if (!v) return null;
+        const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : 'https://' + v;
+        let u;
+        try { u = new URL(withScheme); } catch (e) { throw new Error(label + ' tidak valid.'); }
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error(label + ' harus diawali http:// atau https://');
+        return u.href;
+    }
+
+    // Isi otomatis link Instagram/Website/Saluran dari batch terakhir
+    async function prefillSocialLinks() {
+        try {
+            const { data, error } = await supabaseClient
+                .from('certificate_batches')
+                .select('instagram_url, website_url, channel_url')
+                .order('created_at', { ascending: false })
+                .limit(1);
+            if (error) throw error;
+            const last = data && data[0];
+            if (!last) return;
+            [['instagramUrl', 'instagram_url'], ['websiteUrl', 'website_url'], ['channelUrl', 'channel_url']].forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el && !el.value && last[key]) el.value = last[key];
+            });
+        } catch (err) {
+            console.warn('Prefill link dilewati:', err.message);
+        }
+    }
+    document.getElementById('batchForm').addEventListener('reset', () => setTimeout(prefillSocialLinks, 0));
+
+    function linkChip(ok, label) {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${ok ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-400'}"><i class="fa-solid ${ok ? 'fa-check' : 'fa-minus'} text-[8px]"></i>${label}</span>`;
+    }
+
+    // ========================================
     // SUBMIT BATCH
     // ========================================
     document.getElementById('batchForm').addEventListener('submit', async (e) => {
@@ -552,10 +516,21 @@
             if (names.length === 0) throw new Error('Minimal 1 nama penulis.');
             if (!coverFile || !qrFile) throw new Error('Cover dan QR wajib diunggah.');
 
+            // Validasi link opsional sebelum mengunggah apa pun
+            const bookstoreUrl = normalizeUrl(document.getElementById('bookstoreUrl').value, 'Link Bookstore');
+            const buktiTerbitUrl = normalizeUrl(document.getElementById('buktiTerbitUrl').value, 'Link Bukti Terbit');
+            let ebookUrl = normalizeUrl(document.getElementById('ebookUrl').value, 'Link E-Book');
+            const instagramUrl = normalizeUrl(document.getElementById('instagramUrl').value, 'Link Instagram');
+            const websiteUrl = normalizeUrl(document.getElementById('websiteUrl').value, 'Link Website');
+            const channelUrl = normalizeUrl(document.getElementById('channelUrl').value, 'Link Saluran');
+            const ebookFile = document.getElementById('ebookFile').files[0];
+
             const coverUrl = await uploadToCertificateAssets(coverFile, 'cover');
             const qrUrl = await uploadToCertificateAssets(qrFile, 'qr');
+            if (ebookFile) ebookUrl = await uploadToCertificateAssets(ebookFile, 'ebook');
 
-            const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+            const masaAktifHari = parseInt(document.getElementById('masaAktif').value, 10) || 30;
+            const expiresAt = new Date(Date.now() + masaAktifHari * 24 * 60 * 60 * 1000).toISOString();
             const { data: batchData, error: batchError } = await supabaseClient
                 .from('certificate_batches')
                 .insert([{
@@ -565,6 +540,12 @@
                     tanggal_terbit: tanggalTerbit,
                     cover_url: coverUrl,
                     qr_url: qrUrl,
+                    bookstore_url: bookstoreUrl,
+                    bukti_terbit_url: buktiTerbitUrl,
+                    ebook_url: ebookUrl,
+                    instagram_url: instagramUrl,
+                    website_url: websiteUrl,
+                    channel_url: channelUrl,
                     expires_at: expiresAt
                 }])
                 .select()
@@ -589,6 +570,7 @@
             document.getElementById('batchForm').reset();
             document.getElementById('authorsContainer').innerHTML = '';
             addAuthorRow();
+            prefillSocialLinks();
             await loadBatches();
         } catch (err) {
             console.error(err);
@@ -633,8 +615,23 @@
                                 <p class="font-display font-black text-slate-800">${escapeHtml(b.judul_buku)}</p>
                                 <p class="text-[11px] text-slate-500">No. Surat: ${escapeHtml(b.nomor_surat)} · QRCBN/ISBN: ${escapeHtml(b.qrcbn_isbn)}</p>
                                 <p class="text-[10px] text-slate-400 mt-1">Kedaluwarsa: ${exp}</p>
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    ${linkChip(b.bookstore_url, 'Bookstore')}
+                                    ${linkChip(b.bukti_terbit_url, 'Bukti Terbit')}
+                                    ${linkChip(b.ebook_url, 'E-Book')}
+                                    ${linkChip(b.instagram_url || b.website_url || b.channel_url, 'Sosial')}
+                                </div>
                             </div>
-                            <div class="flex gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="copyShareLink('${b.id}')" class="btn btn-outline text-xs">
+                                    <i class="fa-solid fa-link"></i> Salin Link
+                                </button>
+                                <button onclick="shareViaWhatsApp('${b.id}')" class="btn btn-outline text-xs">
+                                    <i class="fa-brands fa-whatsapp text-green-600"></i> WhatsApp
+                                </button>
+                                <button onclick="openEditLinks('${b.id}')" class="btn btn-outline text-xs">
+                                    <i class="fa-solid fa-pen"></i> Edit Tautan
+                                </button>
                                 <button onclick="downloadAllZip('${b.id}')" class="btn btn-primary text-xs">
                                     <i class="fa-solid fa-file-zipper"></i> Unduh Semua (ZIP)
                                 </button>
@@ -665,17 +662,7 @@
             const { data: a, error: aErr } = await supabaseClient.from('certificate_authors').select('*').eq('id', authorId).single();
             if (aErr) throw aErr;
 
-            const year = new Date(b.tanggal_terbit).getFullYear();
-            const canvas = await renderCertificateCanvas({
-                nomorSurat: b.nomor_surat,
-                namaPenulis: a.nama_lengkap,
-                judulBuku: b.judul_buku,
-                qrcbnIsbn: b.qrcbn_isbn,
-                tahunTerbit: year,
-                tanggalKeluar: formatDateID(b.tanggal_terbit),
-                coverUrl: b.cover_url,
-                qrUrl: b.qr_url
-            });
+            const canvas = await renderCertificateCanvas(makeCertificateData(b, a));
             openPreview(canvas, `Sertifikat — ${a.nama_lengkap}`);
         } catch (err) {
             console.error(err);
@@ -690,32 +677,147 @@
             const { data: authors, error: aErr } = await supabaseClient.from('certificate_authors').select('*').eq('batch_id', batchId);
             if (aErr) throw aErr;
 
-            const zip = new JSZip();
-            const year = new Date(b.tanggal_terbit).getFullYear();
-
-            for (const a of authors) {
-                const canvas = await renderCertificateCanvas({
-                    nomorSurat: b.nomor_surat,
-                    namaPenulis: a.nama_lengkap,
-                    judulBuku: b.judul_buku,
-                    qrcbnIsbn: b.qrcbn_isbn,
-                    tahunTerbit: year,
-                    tanggalKeluar: formatDateID(b.tanggal_terbit),
-                    coverUrl: b.cover_url,
-                    qrUrl: b.qr_url
-                });
-                const blob = await canvasToPdfBlob(canvas);
-                zip.file(`Sertifikat-${a.nama_lengkap.replace(/\s+/g, '_')}.pdf`, blob);
-            }
-
-            const content = await zip.generateAsync({ type: 'blob' });
-            saveAs(content, `Sertifikat-${b.judul_buku.replace(/\s+/g, '_')}.zip`);
+            showToast('Membuat ZIP, mohon tunggu...', 'info');
+            await downloadCertificateZip(b, authors);
             showToast('ZIP berhasil diunduh!', 'success');
         } catch (err) {
             console.error(err);
             showToast('Gagal ZIP: ' + err.message, 'error');
         }
     };
+
+    // ========================================
+    // BAGIKAN LINK HALAMAN PENULIS
+    // ========================================
+    function buildPortalUrl() {
+        return new URL('../portal-penulis.html', window.location.href).href;
+    }
+
+    function buildShareLink(token) {
+        const url = new URL(buildPortalUrl());
+        url.searchParams.set('t', token);
+        return url.href;
+    }
+
+    async function copyText(text, okMsg) {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast(okMsg, 'success');
+        } catch (e) {
+            window.prompt('Salin teks ini (Ctrl+C):', text);
+        }
+    }
+
+    document.getElementById('copyPortalBtn').addEventListener('click', () => copyText(buildPortalUrl(), 'Link halaman penulis disalin!'));
+
+    async function getBatchShareInfo(batchId) {
+        const { data: b, error } = await supabaseClient
+            .from('certificate_batches')
+            .select('judul_buku, qrcbn_isbn, share_token, expires_at')
+            .eq('id', batchId)
+            .single();
+        if (error) throw error;
+        if (!b.share_token) throw new Error('Kolom share_token belum ada. Jalankan SQL di Supabase dulu.');
+        return { b, link: buildShareLink(b.share_token) };
+    }
+
+    window.copyShareLink = async function(batchId) {
+        try {
+            const { link } = await getBatchShareInfo(batchId);
+            await copyText(link, 'Link halaman penulis disalin!');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+    };
+
+    window.shareViaWhatsApp = async function(batchId) {
+        try {
+            const { b, link } = await getBatchShareInfo(batchId);
+            const exp = new Date(b.expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const text = `Halo, selamat! Buku “${b.judul_buku}” sudah terbit.\n\nSilakan buka halaman penulis untuk melihat informasi terbit dan mengunduh sertifikat:\n${link}\n\nAtau buka ${buildPortalUrl()} lalu masukkan kode QRCBN/ISBN: ${b.qrcbn_isbn}\n\nHalaman berlaku sampai ${exp}.`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+    };
+
+    // ========================================
+    // EDIT TAUTAN
+    // ========================================
+    let editingBatchId = null;
+    const editModal = document.getElementById('editModal');
+
+    function closeEditModal() {
+        editModal.classList.add('hidden');
+        editingBatchId = null;
+    }
+    document.getElementById('closeEditBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+
+    window.openEditLinks = async function(batchId) {
+        try {
+            const { data: b, error } = await supabaseClient
+                .from('certificate_batches')
+                .select('judul_buku, bookstore_url, bukti_terbit_url, ebook_url, instagram_url, website_url, channel_url')
+                .eq('id', batchId)
+                .single();
+            if (error) throw error;
+            editingBatchId = batchId;
+            document.getElementById('editTitle').textContent = b.judul_buku;
+            document.getElementById('editBookstore').value = b.bookstore_url || '';
+            document.getElementById('editBukti').value = b.bukti_terbit_url || '';
+            document.getElementById('editEbookUrl').value = b.ebook_url || '';
+            document.getElementById('editEbookFile').value = '';
+            document.getElementById('editInstagram').value = b.instagram_url || '';
+            document.getElementById('editWebsite').value = b.website_url || '';
+            document.getElementById('editChannel').value = b.channel_url || '';
+            editModal.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal membuka: ' + err.message, 'error');
+        }
+    };
+
+    document.getElementById('editLinksForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!editingBatchId) return;
+        const btn = document.getElementById('saveEditBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+        try {
+            const payload = {
+                bookstore_url: normalizeUrl(document.getElementById('editBookstore').value, 'Link Bookstore'),
+                bukti_terbit_url: normalizeUrl(document.getElementById('editBukti').value, 'Link Bukti Terbit'),
+                ebook_url: normalizeUrl(document.getElementById('editEbookUrl').value, 'Link E-Book'),
+                instagram_url: normalizeUrl(document.getElementById('editInstagram').value, 'Link Instagram'),
+                website_url: normalizeUrl(document.getElementById('editWebsite').value, 'Link Website'),
+                channel_url: normalizeUrl(document.getElementById('editChannel').value, 'Link Saluran')
+            };
+            const file = document.getElementById('editEbookFile').files[0];
+            if (file) payload.ebook_url = await uploadToCertificateAssets(file, 'ebook');
+
+            const { data, error } = await supabaseClient
+                .from('certificate_batches')
+                .update(payload)
+                .eq('id', editingBatchId)
+                .select('id');
+            if (error) throw error;
+            if (!data || data.length === 0) {
+                throw new Error('Tidak ada izin mengubah data. Jalankan SQL policy UPDATE dari petunjuk.');
+            }
+            showToast('Tautan berhasil disimpan!', 'success');
+            closeEditModal();
+            await loadBatches();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
 
     // ========================================
     // EVENT LISTENERS
@@ -748,6 +850,8 @@
         const ok = await checkAuth();
         if (!ok) return;
         addAuthorRow();
+        prefillSocialLinks();
+        document.getElementById('portalUrlText').textContent = buildPortalUrl();
         await loadBatches();
         console.log('%c🎓 Admin Sertifikat loaded', 'font-size: 14px; font-weight: bold; color: #0B7BE8;');
     })();
