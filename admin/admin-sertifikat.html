@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Sertifikat Penulis — Karyakata.id</title>
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                sky: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#4A9EF0', 500: '#0B7BE8', 600: '#0967C7', 700: '#0755A6', 800: '#064485', 900: '#053364' },
+                gold: { 100: '#FEF3E2', 200: '#FDE0B5', 300: '#FBC97D', 400: '#F8B84A', 500: '#F5A623', 600: '#D98B0E', 700: '#A86B0A' }
+            }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'sans-serif'] } } }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #475569; transition: all .2s ease; text-decoration: none; }
+        .sidebar-link:hover { background: #EFF6FF; color: #0B7BE8; }
+        .sidebar-link.active { background: linear-gradient(135deg, #0B7BE8, #0967C7); color: white; box-shadow: 0 6px 16px rgba(11, 123, 232, 0.3); }
+        .sidebar-link i { width: 20px; text-align: center; font-size: 15px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s ease; border: none; text-decoration: none; white-space: nowrap; }
+        .btn-outline { background: white; color: #475569; border: 2px solid #E2E8F0; }
+        .btn-outline:hover { border-color: #0B7BE8; color: #0B7BE8; }
+        .btn-primary { background: #0B7BE8; color: white; }
+        .btn-primary:hover { background: #0967C7; }
+        #sidebarOverlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 40; }
+        #sidebarOverlay.active { display: block; }
+        .form-input { width: 100%; padding: 10px 14px; border: 2px solid #E2E8F0; border-radius: 10px; font-size: 13px; outline: none; transition: border .2s; }
+        .form-input:focus { border-color: #0B7BE8; }
+        .author-row { display: flex; gap: 8px; align-items: center; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebarOverlay"></div>
+
+    <div class="flex min-h-screen">
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white border-r border-slate-200 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-5 border-b border-slate-100">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 group">
+                    <img src="../assets/img/logo.png" alt="Karyakata" class="h-10 w-auto" onerror="this.style.display='none'" />
+                    <span class="font-display text-lg font-black leading-none"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
+                </a>
+                <div class="mt-3 flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 bg-gold-100 text-gold-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <i class="fa-solid fa-shield-halved text-[8px]"></i> ADMIN PANEL
+                    </span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-2">MENU UTAMA</p>
+                <a href="admin-dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a>
+                <a href="admin-order.html" class="sidebar-link"><i class="fa-solid fa-receipt"></i> <span>Order</span></a>
+                <a href="admin-konfirmasi.html" class="sidebar-link"><i class="fa-solid fa-money-check-dollar"></i> <span>Konfirmasi & Akses</span></a>
+                <a href="admin-penjualan.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
+                <a href="admin-author.html" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
+                <a href="admin-naskah.html" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
+                <a href="admin-pesan.html" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
+                <a href="admin-subscriber.html" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">KONTEN</p>
+                <a href="admin-buku.html" class="sidebar-link"><i class="fa-solid fa-book"></i> <span>Buku / Katalog</span></a>
+                <a href="admin-blog.html" class="sidebar-link"><i class="fa-solid fa-newspaper"></i> <span>Blog</span></a>
+                <a href="admin-mitra.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> <span>Mitra &amp; Komunitas</span></a>
+                <a href="admin-sertifikat.html" class="sidebar-link active"><i class="fa-solid fa-certificate"></i> <span>Sertifikat Penulis</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">LAINNYA</p>
+                <a href="../index.html" target="_blank" class="sidebar-link"><i class="fa-solid fa-external-link-alt"></i> <span>Lihat Website</span></a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-2xl p-3">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate" id="userEmail">admin@...</p>
+                            <p class="text-[10px] text-slate-500">Administrator</p>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="w-full btn btn-outline text-xs justify-center">
+                        <i class="fa-solid fa-right-from-bracket text-[10px]"></i> <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="flex-1 min-w-0">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-lg border-b border-slate-200">
+                <div class="flex items-center justify-between px-4 md:px-6 h-16">
+                    <div class="flex items-center gap-3">
+                        <button id="sidebarToggle" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-bars"></i></button>
+                        <div>
+                            <h1 class="font-display text-lg md:text-xl font-black text-slate-800">Sertifikat Penulis</h1>
+                            <p class="text-[11px] text-slate-500 hidden md:block">Generate & unduh sertifikat penulis</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="refreshBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Refresh</span></button>
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-4 md:p-6 space-y-6">
+
+                <!-- FORM PENERBITAN -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-sky-600"><i class="fa-solid fa-plus"></i></div>
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Buat Batch Sertifikat Baru</h2>
+                            <p class="text-[11px] text-slate-500">Isi data buku, unggah cover & QR, lalu tambahkan nama penulis.</p>
+                        </div>
+                    </div>
+
+                    <form id="batchForm" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat <span class="text-red-500">*</span></label>
+                                <input type="text" id="nomorSurat" class="form-input" required placeholder="Contoh: B.129/CVKARTA-PPYS/X/26" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Terbit <span class="text-red-500">*</span></label>
+                                <input type="date" id="tanggalTerbit" class="form-input" required />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Buku <span class="text-red-500">*</span></label>
+                                <input type="text" id="judulBuku" class="form-input" required placeholder="Contoh: Langit di Ujung Senja" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">QRCBN / ISBN <span class="text-red-500">*</span></label>
+                                <input type="text" id="qrcbnIsbn" class="form-input" required placeholder="Contoh: 62-2745-4041-236" />
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Cover Buku (PNG/JPG) <span class="text-red-500">*</span></label>
+                                <input type="file" id="coverFile" accept="image/*" class="form-input" required />
+                                <div id="coverPreviewWrap" class="hidden mt-2">
+                                    <img id="coverPreview" class="h-28 rounded-lg border border-slate-200" alt="Preview cover" />
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Barcode / QR (PNG/JPG) <span class="text-red-500">*</span></label>
+                                <input type="file" id="qrFile" accept="image/*" class="form-input" required />
+                                <div id="qrPreviewWrap" class="hidden mt-2">
+                                    <img id="qrPreview" class="h-28 rounded-lg border border-slate-200" alt="Preview QR" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-bold text-slate-700">Daftar Nama Penulis <span class="text-red-500">*</span></label>
+                                <button type="button" id="addAuthorBtn" class="btn btn-outline text-xs">
+                                    <i class="fa-solid fa-plus"></i> Tambah Nama
+                                </button>
+                            </div>
+                            <div id="authorsContainer" class="space-y-2"></div>
+                            <p class="text-[10px] text-slate-500 mt-2">
+                                Kode unik akan dibuat otomatis oleh sistem (format <code class="bg-slate-100 px-1 rounded">KK-YYYY-XXXX</code>).
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <button type="submit" id="submitBatchBtn" class="btn btn-primary px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-certificate"></i> Generate Sertifikat
+                            </button>
+                            <button type="reset" class="btn btn-outline px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-eraser"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- DAFTAR BATCH TERSIMPAN -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Sertifikat Tersimpan (7 Hari)</h2>
+                            <p class="text-[11px] text-slate-500">Data otomatis dihapus setelah kedaluwarsa.</p>
+                        </div>
+                        <button id="reloadBatchesBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                    <div id="batchesList" class="space-y-3">
+                        <div class="skeleton h-20 w-full"></div>
+                        <div class="skeleton h-20 w-full"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- PREVIEW MODAL -->
+    <div id="previewModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl p-4 md:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-black text-slate-800" id="previewTitle">Preview Sertifikat</h3>
+                <button id="closePreviewBtn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="flex justify-center bg-slate-50 rounded-xl p-4 overflow-auto">
+                <canvas id="previewCanvas" class="max-w-full h-auto rounded-lg shadow-lg"></canvas>
+            </div>
+            <div class="flex flex-wrap gap-2 justify-end mt-4">
+                <button id="downloadPreviewPdfBtn" class="btn btn-primary px-5 py-2.5 text-sm">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+
+    <script>
+    // ========================================
+    // ADMIN SERTIFIKAT — MAIN SCRIPT
+    // ========================================
+    let currentUser = null;
+    let lastPreviewData = null;
+
+    const userEmail = document.getElementById('userEmail');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const toastWrap = document.getElementById('toastWrap');
+
+    const TEMPLATE_URL = '../assets/img/template-sertifikat.png';
+
+    // Koordinat teks pada kanvas (rasio terhadap 1240x1754)
+    const LAYOUT = {
+        canvasWidth: 1240,
+        canvasHeight: 1754,
+        nomorSurat:   { x: 118, y: 405, size: 30, weight: '500', color: '#7a6b6e', align: 'left', maxWidth: 580 },
+        namaPenulis:  { x: 118, y: 565, size: 72, weight: '900', color: '#7a6b6e', align: 'left', maxWidth: 620 },
+        judulBuku:    { x: 560, y: 790, size: 30, weight: '500', color: '#7a6b6e', align: 'left', maxWidth: 430 },
+        qrcbnParagraf:{ x: 560, y: 900, size: 30, weight: '500', color: '#7a6b6e', align: 'left', maxWidth: 430 },
+        tahunTerbit:  { x: 820, y: 980, size: 30, weight: '500', color: '#7a6b6e', align: 'left', maxWidth: 220 },
+        tanggalKota:  { x: 118, y: 1045, size: 32, weight: '700', color: '#7a6b6e', align: 'left', maxWidth: 560 },
+        qrcbnBawahQR: { x: 965, y: 1085, size: 32, weight: '800', color: '#7a6b6e', align: 'center', maxWidth: 300 },
+        cover:        { x: 790, y: 110, w: 360, h: 500 },
+        qr:           { x: 825, y: 700, w: 280, h: 280 }
+    };
+
+    function showToast(message, type = 'info') {
+        const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500', warning: 'bg-gold-500' };
+        const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+        const toast = document.createElement('div');
+        toast.className = `${colors[type]} text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold max-w-sm`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span class="flex-1">${message}</span>`;
+        toastWrap.appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatDateID(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    async function checkAuth() {
+        try {
+            const user = await getCurrentUser();
+            if (!user) { window.location.href = 'admin-login.html'; return false; }
+            currentUser = user;
+            userEmail.textContent = user.email;
+            return true;
+        } catch (err) {
+            window.location.href = 'admin-login.html';
+            return false;
+        }
+    }
+
+    function addAuthorRow(defaultVal = '') {
+        const container = document.getElementById('authorsContainer');
+        const row = document.createElement('div');
+        row.className = 'author-row';
+        row.innerHTML = `
+            <input type="text" class="form-input author-name" placeholder="Nama lengkap penulis" value="${escapeHtml(defaultVal)}" required />
+            <button type="button" class="btn btn-outline remove-author-btn" title="Hapus">
+                <i class="fa-solid fa-trash text-red-500"></i>
+            </button>
+        `;
+        row.querySelector('.remove-author-btn').addEventListener('click', () => row.remove());
+        container.appendChild(row);
+    }
+
+    function getAuthorNames() {
+        return Array.from(document.querySelectorAll('.author-name'))
+            .map(el => el.value.trim())
+            .filter(v => v.length > 0);
+    }
+
+    function setupFilePreview(inputId, wrapId, imgId) {
+        const input = document.getElementById(inputId);
+        const wrap = document.getElementById(wrapId);
+        const img = document.getElementById(imgId);
+        input.addEventListener('change', () => {
+            const file = input.files[0];
+            if (!file) { wrap.classList.add('hidden'); return; }
+            img.src = URL.createObjectURL(file);
+            wrap.classList.remove('hidden');
+        });
+    }
+    setupFilePreview('coverFile', 'coverPreviewWrap', 'coverPreview');
+    setupFilePreview('qrFile', 'qrPreviewWrap', 'qrPreview');
+
+    async function uploadToCertificateAssets(file, prefix) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        const filename = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabaseClient.storage
+            .from('certificate-assets')
+            .upload(filename, file, { upsert: false });
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from('certificate-assets').getPublicUrl(filename);
+        return data.publicUrl;
+    }
+
+    async function generateKodeUnik() {
+        const year = new Date().getFullYear();
+        const { count, error } = await supabaseClient
+            .from('certificate_authors')
+            .select('*', { count: 'exact', head: true });
+        if (error) throw error;
+        const base = (count || 0) + 1;
+        return `KK-${year}-${String(base).padStart(4, '0')}`;
+    }
+
+    function loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = src;
+        });
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = String(text).split(' ');
+        let line = '';
+        let currentY = y;
+        for (let i = 0; i < words.length; i++) {
+            const testLine = line + words[i] + ' ';
+            if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+                ctx.fillText(line.trim(), x, currentY);
+                line = words[i] + ' ';
+                currentY += lineHeight;
+            } else {
+                line = testLine;
+            }
+        }
+        ctx.fillText(line.trim(), x, currentY);
+        return currentY;
+    }
+
+    async function renderCertificateCanvas(data) {
+        const templateImg = await loadImage(TEMPLATE_URL);
+        const coverImg = data.coverUrl ? await loadImage(data.coverUrl) : null;
+        const qrImg = data.qrUrl ? await loadImage(data.qrUrl) : null;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = LAYOUT.canvasWidth;
+        canvas.height = LAYOUT.canvasHeight;
+        const ctx = canvas.getContext('2d');
+
+        ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+
+        // Timpa area nama penulis agar teks placeholder "NAMA PENULIS" tertutup
+        ctx.fillStyle = '#f5f0f1';
+        ctx.fillRect(LAYOUT.namaPenulis.x - 10, LAYOUT.namaPenulis.y - 80, LAYOUT.namaPenulis.maxWidth + 20, 100);
+
+        if (coverImg) {
+            const { x, y, w, h } = LAYOUT.cover;
+            ctx.save();
+            ctx.beginPath();
+            const r = 24;
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            ctx.clip();
+            const imgRatio = coverImg.width / coverImg.height;
+            const boxRatio = w / h;
+            let dw, dh, dx, dy;
+            if (imgRatio > boxRatio) { dh = h; dw = h * imgRatio; dx = x - (dw - w) / 2; dy = y; }
+            else { dw = w; dh = w / imgRatio; dx = x; dy = y - (dh - h) / 2; }
+            ctx.drawImage(coverImg, dx, dy, dw, dh);
+            ctx.restore();
+        }
+
+        if (qrImg) {
+            const { x, y, w, h } = LAYOUT.qr;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, y, w, h);
+            ctx.drawImage(qrImg, x, y, w, h);
+        }
+
+        function drawText(cfg, text) {
+            ctx.font = `${cfg.weight} ${cfg.size}px Inter, Arial, sans-serif`;
+            ctx.fillStyle = cfg.color;
+            ctx.textAlign = cfg.align;
+            ctx.textBaseline = 'alphabetic';
+            if (cfg.align === 'left') wrapText(ctx, text, cfg.x, cfg.y, cfg.maxWidth, cfg.size * 1.25);
+            else ctx.fillText(text, cfg.x, cfg.y);
+        }
+
+        drawText(LAYOUT.nomorSurat, `NO: ${data.nomorSurat}`);
+        drawText(LAYOUT.namaPenulis, data.namaPenulis.toUpperCase());
+        drawText(LAYOUT.judulBuku, `"${data.judulBuku}"`);
+        drawText(LAYOUT.qrcbnParagraf, `(${data.qrcbnIsbn} otomatis sesuai yang`);
+        drawText(LAYOUT.tahunTerbit, `tahun ${data.tahunTerbit}`);
+        drawText(LAYOUT.tanggalKota, `Gorontalo, ${data.tanggalKeluar}`);
+        drawText(LAYOUT.qrcbnBawahQR, data.qrcbnIsbn);
+
+        return canvas;
+    }
+
+    async function canvasToPdfBlob(canvas) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, canvas.width, canvas.height);
+        return pdf.output('blob');
+    }
+
+    function openPreview(canvas, title) {
+        const modal = document.getElementById('previewModal');
+        const previewCanvas = document.getElementById('previewCanvas');
+        previewCanvas.width = canvas.width;
+        previewCanvas.height = canvas.height;
+        previewCanvas.getContext('2d').drawImage(canvas, 0, 0);
+        document.getElementById('previewTitle').textContent = title;
+        lastPreviewData = { canvas };
+        modal.classList.remove('hidden');
+    }
+
+    document.getElementById('closePreviewBtn').addEventListener('click', () => {
+        document.getElementById('previewModal').classList.add('hidden');
+        lastPreviewData = null;
+    });
+
+    document.getElementById('downloadPreviewPdfBtn').addEventListener('click', async () => {
+        if (!lastPreviewData) return;
+        const blob = await canvasToPdfBlob(lastPreviewData.canvas);
+        saveAs(blob, 'sertifikat-penulis.pdf');
+    });
+
+    // ========================================
+    // SUBMIT BATCH
+    // ========================================
+    document.getElementById('batchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitBatchBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+
+        try {
+            const nomorSurat = document.getElementById('nomorSurat').value.trim();
+            const tanggalTerbit = document.getElementById('tanggalTerbit').value;
+            const judulBuku = document.getElementById('judulBuku').value.trim();
+            const qrcbnIsbn = document.getElementById('qrcbnIsbn').value.trim();
+            const coverFile = document.getElementById('coverFile').files[0];
+            const qrFile = document.getElementById('qrFile').files[0];
+            const names = getAuthorNames();
+
+            if (names.length === 0) throw new Error('Minimal 1 nama penulis.');
+            if (!coverFile || !qrFile) throw new Error('Cover dan QR wajib diunggah.');
+
+            const coverUrl = await uploadToCertificateAssets(coverFile, 'cover');
+            const qrUrl = await uploadToCertificateAssets(qrFile, 'qr');
+
+            const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+            const { data: batchData, error: batchError } = await supabaseClient
+                .from('certificate_batches')
+                .insert([{
+                    nomor_surat: nomorSurat,
+                    judul_buku: judulBuku,
+                    qrcbn_isbn: qrcbnIsbn,
+                    tanggal_terbit: tanggalTerbit,
+                    cover_url: coverUrl,
+                    qr_url: qrUrl,
+                    expires_at: expiresAt
+                }])
+                .select()
+                .single();
+            if (batchError) throw batchError;
+
+            let counter = await generateKodeUnik();
+            let baseNum = parseInt(counter.split('-').pop(), 10);
+            const year = new Date().getFullYear();
+            const authorsPayload = names.map((nama, i) => ({
+                batch_id: batchData.id,
+                nama_lengkap: nama,
+                kode_unik: `KK-${year}-${String(baseNum + i).padStart(4, '0')}`,
+                expires_at: expiresAt
+            }));
+            const { error: authorsError } = await supabaseClient
+                .from('certificate_authors')
+                .insert(authorsPayload);
+            if (authorsError) throw authorsError;
+
+            showToast('Batch sertifikat berhasil dibuat!', 'success');
+            document.getElementById('batchForm').reset();
+            document.getElementById('authorsContainer').innerHTML = '';
+            addAuthorRow();
+            await loadBatches();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
+
+    // ========================================
+    // LOAD BATCHES
+    // ========================================
+    async function loadBatches() {
+        const wrap = document.getElementById('batchesList');
+        try {
+            const { data: batches, error } = await supabaseClient
+                .from('certificate_batches')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+
+            if (!batches || batches.length === 0) {
+                wrap.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Belum ada batch sertifikat.</div>`;
+                return;
+            }
+
+            const batchIds = batches.map(b => b.id);
+            const { data: authors, error: aErr } = await supabaseClient
+                .from('certificate_authors')
+                .select('*')
+                .in('batch_id', batchIds);
+            if (aErr) throw aErr;
+
+            wrap.innerHTML = batches.map(b => {
+                const list = authors.filter(a => a.batch_id === b.id);
+                const exp = new Date(b.expires_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                            <div>
+                                <p class="font-display font-black text-slate-800">${escapeHtml(b.judul_buku)}</p>
+                                <p class="text-[11px] text-slate-500">No. Surat: ${escapeHtml(b.nomor_surat)} · QRCBN/ISBN: ${escapeHtml(b.qrcbn_isbn)}</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Kedaluwarsa: ${exp}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="downloadAllZip('${b.id}')" class="btn btn-primary text-xs">
+                                    <i class="fa-solid fa-file-zipper"></i> Unduh Semua (ZIP)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${list.map(a => `
+                                <button onclick="previewAndDownload('${b.id}', '${a.id}')" class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold px-3 py-1.5 rounded-full transition">
+                                    <i class="fa-solid fa-id-card"></i>
+                                    <span>${escapeHtml(a.nama_lengkap)}</span>
+                                    <span class="text-[9px] text-sky-500 font-mono">${escapeHtml(a.kode_unik)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error(err);
+            wrap.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    window.previewAndDownload = async function(batchId, authorId) {
+        try {
+            const { data: b, error: bErr } = await supabaseClient.from('certificate_batches').select('*').eq('id', batchId).single();
+            if (bErr) throw bErr;
+            const { data: a, error: aErr } = await supabaseClient.from('certificate_authors').select('*').eq('id', authorId).single();
+            if (aErr) throw aErr;
+
+            const year = new Date(b.tanggal_terbit).getFullYear();
+            const canvas = await renderCertificateCanvas({
+                nomorSurat: b.nomor_surat,
+                namaPenulis: a.nama_lengkap,
+                judulBuku: b.judul_buku,
+                qrcbnIsbn: b.qrcbn_isbn,
+                tahunTerbit: year,
+                tanggalKeluar: formatDateID(b.tanggal_terbit),
+                coverUrl: b.cover_url,
+                qrUrl: b.qr_url
+            });
+            openPreview(canvas, `Sertifikat — ${a.nama_lengkap}`);
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal render: ' + err.message, 'error');
+        }
+    };
+
+    window.downloadAllZip = async function(batchId) {
+        try {
+            const { data: b, error: bErr } = await supabaseClient.from('certificate_batches').select('*').eq('id', batchId).single();
+            if (bErr) throw bErr;
+            const { data: authors, error: aErr } = await supabaseClient.from('certificate_authors').select('*').eq('batch_id', batchId);
+            if (aErr) throw aErr;
+
+            const zip = new JSZip();
+            const year = new Date(b.tanggal_terbit).getFullYear();
+
+            for (const a of authors) {
+                const canvas = await renderCertificateCanvas({
+                    nomorSurat: b.nomor_surat,
+                    namaPenulis: a.nama_lengkap,
+                    judulBuku: b.judul_buku,
+                    qrcbnIsbn: b.qrcbn_isbn,
+                    tahunTerbit: year,
+                    tanggalKeluar: formatDateID(b.tanggal_terbit),
+                    coverUrl: b.cover_url,
+                    qrUrl: b.qr_url
+                });
+                const blob = await canvasToPdfBlob(canvas);
+                zip.file(`Sertifikat-${a.nama_lengkap.replace(/\s+/g, '_')}.pdf`, blob);
+            }
+
+            const content = await zip.generateAsync({ type: 'blob' });
+            saveAs(content, `Sertifikat-${b.judul_buku.replace(/\s+/g, '_')}.zip`);
+            showToast('ZIP berhasil diunduh!', 'success');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal ZIP: ' + err.message, 'error');
+        }
+    };
+
+    // ========================================
+    // EVENT LISTENERS
+    // ========================================
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        sidebarOverlay.classList.toggle('active');
+    });
+    sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        sidebarOverlay.classList.remove('active');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (confirm('Logout dari admin panel?')) {
+            await adminSignOut();
+            window.location.href = 'admin-login.html';
+        }
+    });
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+        await loadBatches();
+        showToast('Data di-refresh', 'success');
+    });
+    document.getElementById('addAuthorBtn').addEventListener('click', () => addAuthorRow());
+    document.getElementById('reloadBatchesBtn').addEventListener('click', loadBatches);
+
+    // ========================================
+    // INIT
+    // ========================================
+    (async () => {
+        const ok = await checkAuth();
+        if (!ok) return;
+        addAuthorRow();
+        await loadBatches();
+        console.log('%c🎓 Admin Sertifikat loaded', 'font-size: 14px; font-weight: bold; color: #0B7BE8;');
+    })();
+    </script>
+
+</body>
+</html>
