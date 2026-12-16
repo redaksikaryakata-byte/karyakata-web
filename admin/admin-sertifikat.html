@@ -690,7 +690,10 @@
     // BAGIKAN LINK HALAMAN PENULIS
     // ========================================
     function buildPortalUrl() {
-        return new URL('../portal-penulis.html', window.location.href).href;
+        const url = new URL('../portal-penulis.html', window.location.href);
+        const isLocal = ['localhost', '127.0.0.1'].includes(url.hostname);
+        if (!isLocal) url.pathname = url.pathname.replace(/\.html$/, '');
+        return url.href;
     }
 
     function buildShareLink(token) {
