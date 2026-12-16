@@ -122,7 +122,23 @@
             </header>
 
             <div class="p-4 md:p-6 space-y-6">
-
+<!-- Tombol Maintenance -->
+<div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-red-100 flex items-center justify-center text-red-600 text-lg">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+            <h3 class="font-display font-black text-slate-800">Mode Pemeliharaan</h3>
+            <p class="text-[11px] text-slate-500" id="maintenanceStatusText">Memuat status...</p>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        <button id="maintenanceToggleBtn" class="btn btn-outline px-5 py-2.5 text-xs" disabled>
+            <i class="fa-solid fa-spinner fa-spin"></i> <span>Memuat...</span>
+        </button>
+    </div>
+</div>
                 <!-- ======================================== -->
                 <!-- PERLU PERHATIAN -->
                 <!-- ======================================== -->
@@ -706,6 +722,64 @@
         await loadAllData();
         console.log('%c📊 Karyakata Admin Dashboard loaded', 'font-size: 14px; font-weight: bold; color: #0B7BE8;');
     })();
+        // ========================================
+    // MAINTENANCE MODE
+    // ========================================
+    async function loadMaintenanceStatus() {
+        const btn = document.getElementById('maintenanceToggleBtn');
+        const text = document.getElementById('maintenanceStatusText');
+        try {
+            const { data, error } = await supabaseClient
+                .from('site_settings')
+                .select('maintenance_mode')
+                .eq('id', 'global')
+                .single();
+            if (error) throw error;
+
+            const isOn = data.maintenance_mode === true;
+            text.textContent = isOn ? 'Aktif — pengunjung diarahkan ke halaman pemeliharaan.' : 'Nonaktif — website berjalan normal.';
+            text.className = `text-[11px] ${isOn ? 'text-red-600 font-bold' : 'text-slate-500'}`;
+
+            btn.disabled = false;
+            if (isOn) {
+                btn.className = 'btn px-5 py-2.5 text-xs bg-red-500 hover:bg-red-600 text-white';
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i><span>Matikan Maintenance</span>';
+                btn.onclick = () => setMaintenance(false);
+            } else {
+                btn.className = 'btn px-5 py-2.5 text-xs bg-slate-800 hover:bg-slate-900 text-white';
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i><span>Aktifkan Maintenance</span>';
+                btn.onclick = () => setMaintenance(true);
+            }
+        } catch (err) {
+            text.textContent = 'Gagal memuat status: ' + err.message;
+            text.className = 'text-[11px] text-red-500';
+            btn.disabled = true;
+        }
+    }
+
+    async function setMaintenance(active) {
+        const btn = document.getElementById('maintenanceToggleBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
+
+        try {
+            const { error } = await supabaseClient
+                .from('site_settings')
+                .update({ maintenance_mode: active, updated_at: new Date().toISOString() })
+                .eq('id', 'global');
+            if (error) throw error;
+            showToast(active ? 'Maintenance diaktifkan' : 'Maintenance dimatikan', 'success');
+            await loadMaintenanceStatus();
+        } catch (err) {
+            showToast('Gagal: ' + err.message, 'error');
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }
+    }
+
+    // Panggil saat halaman admin dimuat
+    loadMaintenanceStatus();
     </script>
 
 </body>
