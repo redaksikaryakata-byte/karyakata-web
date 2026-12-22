@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice — Karyakata.id</title>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+        body { margin: 0; background: #eef2f6; padding: 24px; color: #111; }
+        .invoice-sheet { width: 840px; max-width: 100%; margin: 0 auto; background: #fff; border: 2px solid #1f3864; padding: 26px 28px; }
+        .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .brand img { height: 46px; display: block; margin-bottom: 8px; }
+        .publisher-addr { font-size: 11px; line-height: 1.6; }
+        .inv-block { text-align: right; min-width: 210px; }
+        .inv-title { font-size: 34px; font-weight: 700; color: #8a94a6; letter-spacing: 1px; margin: 0 0 4px; }
+        .inv-meta { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 11px; align-items: center; }
+        .inv-meta .box { background: #dbe5f1; border: 1px solid #9bb3d1; padding: 4px 8px; text-align: center; font-weight: 700; }
+        .inv-meta .box.kode { background: #fff; }
+        .three-cols { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 16px; margin-top: 20px; }
+        .col-head { background: #1f4e8c; color: #fff; font-weight: 700; font-size: 12px; padding: 5px 8px; letter-spacing: .5px; }
+        .col-body { font-size: 12px; padding: 6px 4px; line-height: 1.5; min-height: 42px; }
+        .note-line { font-size: 11px; margin: 14px 0 8px; }
+        table.items { width: 100%; border-collapse: collapse; font-size: 12px; }
+        table.items th { background: #1f4e8c; color: #fff; font-weight: 700; padding: 8px 6px; border: 1px solid #1f4e8c; text-align: center; font-size: 11px; }
+        table.items td { border: 1px solid #8ea9db; padding: 7px 6px; vertical-align: middle; }
+        table.items td.center { text-align: center; }
+        table.items td.right { text-align: right; }
+        .bottom { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-top: 10px; }
+        .info-box { border: 1px solid #8ea9db; border-top: none; }
+        .info-head { background: #1f4e8c; color: #fff; font-weight: 700; font-size: 12px; padding: 5px 8px; }
+        .info-body { padding: 8px; font-size: 11px; line-height: 1.55; white-space: pre-line; }
+        .totals { font-size: 12px; }
+        .totals .row { display: flex; justify-content: space-between; padding: 4px 2px; }
+        .totals .dp-box { min-width: 120px; border: 1px solid #9bb3d1; text-align: right; padding: 2px 6px; font-weight: 700; }
+        .totals .grand { border-top: 2px solid #1f4e8c; border-bottom: 2px solid #1f4e8c; font-weight: 700; font-size: 13px; padding: 5px 2px; }
+        .totals .currency { font-size: 11px; text-align: right; padding-top: 2px; }
+        .pay-block { margin-top: 14px; border: 1px solid #8ea9db; }
+        .pay-head { background: #1f4e8c; color: #fff; font-weight: 700; font-size: 12px; padding: 5px 8px; }
+        .pay-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; padding: 10px; }
+        .pay-method { font-size: 11.5px; line-height: 1.55; }
+        .pay-method h4 { margin: 0 0 4px; font-size: 12px; color: #1f4e8c; }
+        .rek-row { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; flex-wrap: wrap; }
+        .rek-number { font-weight: 700; font-size: 13px; letter-spacing: .3px; }
+        .copy-btn { border: 1px solid #1f4e8c; background: #eef4fb; color: #1f4e8c; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+        .copy-btn:hover { background: #dbe5f1; }
+        .qris-box { text-align: center; border: 1px dashed #9bb3d1; padding: 8px; border-radius: 6px; }
+        .qris-box img { width: 150px; max-width: 100%; display: block; margin: 0 auto 6px; cursor: pointer; }
+        .qris-box small { font-size: 9.5px; color: #555; display: block; margin-top: 4px; }
+        .btn-download-qris { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 5px 10px; font-size: 10.5px; font-weight: 700; color: #1f4e8c; background: #eef4fb; border: 1px solid #1f4e8c; border-radius: 6px; text-decoration: none; cursor: pointer; }
+        .btn-download-qris:hover { background: #dbe5f1; }
+        .status-badge { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; }
+        .status-lunas { background: #d1fae5; color: #065f46; }
+        .status-dp { background: #dbeafe; color: #1e40af; }
+        .sign { margin-top: 26px; font-size: 12px; line-height: 1.7; }
+        .sign .italic { font-style: italic; }
+        .loading-state, .error-state { text-align: center; padding: 60px 20px; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .invoice-sheet { border: none; width: 100%; }
+            .no-print, .btn-download-qris { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print" id="topBar" style="max-width:840px;margin:0 auto 14px;display:none;justify-content:space-between;align-items:center">
+        <a href="index.html" style="font-size:13px;color:#1f4e8c;text-decoration:none;font-weight:700">← Beranda</a>
+        <button onclick="window.print()" style="background:#1f4e8c;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer">
+            Cetak / Unduh PDF
+        </button>
+    </div>
+
+    <div id="loadingState" class="loading-state">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:28px;color:#1f4e8c"></i>
+        <p style="margin-top:12px;color:#555">Memuat invoice...</p>
+    </div>
+
+    <div id="errorState" class="error-state" style="display:none">
+        <h2 style="color:#b91c1c">Invoice tidak ditemukan</h2>
+        <p id="errorMessage" style="color:#555">Kode invoice tidak valid atau sudah dihapus.</p>
+        <a href="index.html" style="display:inline-block;margin-top:16px;color:#1f4e8c;font-weight:700">Kembali ke Beranda</a>
+    </div>
+
+    <div class="invoice-sheet" id="invoiceSheet" style="display:none">
+        <div class="top">
+            <div class="brand">
+                <img src="assets/img/logo-invoice.png" alt="Karyakata Publishing"
+                     onerror="this.onerror=null;this.src='assets/img/logo.png';" />
+                <div class="publisher-addr">
+                    Kota Gorontalo, Gorontalo<br>
+                    WA: 0895 62 00000 33<br>
+                    Email: redaksikaryakata@gmail.com
+                </div>
+            </div>
+            <div class="inv-block">
+                <div class="inv-title">Invoice</div>
+                <div class="inv-meta">
+                    <div>Tanggal</div><div class="box" id="invTanggal">—</div>
+                    <div>Invoice #</div><div class="box kode" id="invKode">—</div>
+                    <div>Kode Pelanggan</div><div class="box" id="invKodePelanggan"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="three-cols">
+            <div>
+                <div class="col-head">PELANGGAN</div>
+                <div class="col-body" id="invPelanggan">—</div>
+            </div>
+            <div>
+                <div class="col-head">DIKIRIM KE</div>
+                <div class="col-body" id="invDikirim">—</div>
+            </div>
+            <div>
+                <div class="col-head">DETAIL PENGIRIMAN</div>
+                <div class="col-body" id="invPengiriman">—</div>
+            </div>
+        </div>
+
+        <div class="note-line">
+            Jika terdapat buku yang sebelumnya sudah pernah dicetak dan ada perubahan mohon beri keterangan revisi pada akhir judul.
+        </div>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th style="width:32px">NO</th>
+                    <th>KETERANGAN (JUDUL)</th>
+                    <th style="width:64px">UKURAN</th>
+                    <th style="width:90px">KERTAS ISI</th>
+                    <th style="width:52px">LAM</th>
+                    <th style="width:52px">HLM</th>
+                    <th style="width:52px">JML</th>
+                    <th style="width:92px">BIAYA /EKS</th>
+                    <th style="width:96px">TOTAL BIAYA</th>
+                </tr>
+            </thead>
+            <tbody id="invItems">
+                <tr>
+                    <td class="center">1</td>
+                    <td id="invProduk">—</td>
+                    <td class="center" id="invUkuran">—</td>
+                    <td class="center" id="invKertas">—</td>
+                    <td class="center" id="invLaminasi">—</td>
+                    <td class="center" id="invHalaman">—</td>
+                    <td class="center" id="invJumlah">—</td>
+                    <td class="right" id="invHargaSatuan">—</td>
+                    <td class="right" id="invTotal">—</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="bottom">
+            <div>
+                <div class="info-box">
+                    <div class="info-head">INFORMASI TAMBAHAN</div>
+                    <div class="info-body" id="invInfoTambahan">—</div>
+                </div>
+            </div>
+            <div class="totals">
+                <div class="row">
+                    <span>DP</span>
+                    <span class="dp-box" id="invDp">—</span>
+                </div>
+                <div class="row grand">
+                    <span>TOTAL</span>
+                    <span id="invTotalGrand">—</span>
+                </div>
+                <div class="currency">Currency &nbsp;&nbsp; Rupiah (Rp)</div>
+                <div>
+                    <span class="status-badge" id="statusBadge">Belum Dibayar</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pay-block">
+            <div class="pay-head">PEMBAYARAN — TRANSFER BANK atau QRIS</div>
+            <div class="pay-body">
+                <div class="pay-method">
+                    <h4>Transfer Bank (BRI)</h4>
+                    <div class="rek-row">
+                        <span class="rek-number" id="rekNumber">0027 0100 0337 1565</span>
+                        <button class="copy-btn" onclick="copyRek()">Salin No. Rek</button>
+                    </div>
+                    <div>a.n. <b>CV Karyakata Publishing</b></div>
+                    <div style="margin-top:6px">
+                        Setelah transfer, harap konfirmasi dengan mencantumkan bukti transfer via Email/WA.
+                    </div>
+                </div>
+                <div class="qris-box">
+                    <img id="qrisImg" src="assets/img/qris.png" alt="QRIS Karyakata"
+                         onclick="downloadQris()"
+                         title="Klik untuk mengunduh QRIS"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                    <div style="display:none; font-size:11px; color:#777; padding:20px 0;">
+                        Gambar QRIS belum tersedia.
+                    </div>
+                    <small>Scan QRIS — a.n. ABD RAHMAN DANIAL</small>
+                    <button type="button" class="btn-download-qris" onclick="downloadQris()">
+                        <i class="fa-solid fa-download"></i> Unduh QRIS
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sign">
+            Mengetahui,<br>
+            <span class="italic">Pimpinan Redaksi</span>
+        </div>
+    </div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script>
+        function rp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
+        function formatDateDMY(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yy = d.getFullYear();
+            return `${dd}/${mm}/${yy}`;
+        }
+
+        function formatDateShort(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = d.toLocaleDateString('id-ID', { month: 'short' });
+            const yy = String(d.getFullYear()).slice(-2);
+            return `${dd}-${mm}-${yy}`;
+        }
+
+        function esc(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function copyRek() {
+            const text = document.getElementById('rekNumber').textContent.replace(/\s+/g, '');
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const old = btn.textContent;
+                btn.textContent = 'Tersalin!';
+                setTimeout(() => btn.textContent = old, 1500);
+            }).catch(() => alert('Gagal menyalin. Salin manual: ' + text));
+        }
+
+        function downloadQris() {
+            const img = document.getElementById('qrisImg');
+            if (!img || !img.src) return;
+            fetch(img.src)
+                .then(res => { if (!res.ok) throw new Error('fetch gagal'); return res.blob(); })
+                .then(blob => {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'QRIS-Karyakata.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                })
+                .catch(() => window.open(img.src, '_blank'));
+        }
+
+        async function loadInvoice() {
+            const params = new URLSearchParams(location.search);
+            const kode = params.get('kode');
+            if (!kode) {
+                showError('Kode invoice tidak ditemukan di URL.');
+                return;
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('invoices')
+                    .select('*')
+                    .eq('kode_invoice', kode)
+                    .maybeSingle();
+                if (error) throw error;
+                if (!data) {
+                    showError(`Invoice dengan kode "${kode}" tidak ditemukan.`);
+                    return;
+                }
+
+                // Isi data
+                document.getElementById('invTanggal').textContent = formatDateDMY(data.tanggal);
+                document.getElementById('invKode').textContent = data.kode_invoice;
+                document.getElementById('invKodePelanggan').textContent = data.kode_pelanggan || '';
+                document.getElementById('invPelanggan').textContent = data.nama_pelanggan || '—';
+                document.getElementById('invDikirim').textContent = data.dikirim_ke || '—';
+
+                let pengiriman = '';
+                if (data.jasa_ekspedisi) pengiriman += `Jasa Ekspedisi &nbsp; ${esc(data.jasa_ekspedisi)}<br>`;
+                if (data.deadline) pengiriman += `Deadline &nbsp; ${formatDateShort(data.deadline)}`;
+                document.getElementById('invPengiriman').innerHTML = pengiriman || '—';
+
+                document.getElementById('invProduk').textContent = data.produk || '—';
+                document.getElementById('invUkuran').textContent = data.ukuran || '-';
+                document.getElementById('invKertas').textContent = data.kertas || '-';
+                document.getElementById('invLaminasi').textContent = data.laminasi || '-';
+                document.getElementById('invHalaman').textContent = data.halaman || '-';
+                document.getElementById('invJumlah').textContent = data.jumlah || 0;
+                document.getElementById('invHargaSatuan').textContent = rp(data.harga_satuan);
+                document.getElementById('invTotal').textContent = rp(data.total);
+
+                document.getElementById('invInfoTambahan').textContent = data.info_tambahan || 'Terima kasih.';
+                document.getElementById('invDp').textContent = data.dp_nominal > 0 ? rp(data.dp_nominal) : '-';
+                document.getElementById('invTotalGrand').textContent = rp(data.total);
+
+                // Status badge
+                const badge = document.getElementById('statusBadge');
+                if (data.status === 'lunas') {
+                    badge.textContent = 'Lunas';
+                    badge.classList.add('status-lunas');
+                } else if (data.status === 'dp') {
+                    badge.textContent = 'DP Diterima';
+                    badge.classList.add('status-dp');
+                } else {
+                    badge.textContent = 'Belum Dibayar';
+                }
+
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('invoiceSheet').style.display = 'block';
+                document.getElementById('topBar').style.display = 'flex';
+                document.title = `Invoice ${data.kode_invoice} — Karyakata.id`;
+
+            } catch (err) {
+                console.error(err);
+                showError('Gagal memuat invoice: ' + err.message);
+            }
+        }
+
+        function showError(msg) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'block';
+            document.getElementById('errorMessage').textContent = msg;
+        }
+
+        loadInvoice();
+    </script>
+</body>
+</html>

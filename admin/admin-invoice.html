@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Invoice — Karyakata.id</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            sky: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#4A9EF0', 500: '#0B7BE8', 600: '#0967C7', 700: '#0755A6', 800: '#064485', 900: '#053364' },
+            gold: { 100: '#FEF3E2', 200: '#FDE0B5', 300: '#FBC97D', 400: '#F8B84A', 500: '#F5A623', 600: '#D98B0E', 700: '#A86B0A' }
+        }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'sans-serif'] } } } }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #475569; transition: all .2s ease; text-decoration: none; }
+        .sidebar-link:hover { background: #EFF6FF; color: #0B7BE8; }
+        .sidebar-link.active { background: linear-gradient(135deg, #0B7BE8, #0967C7); color: white; box-shadow: 0 6px 16px rgba(11, 123, 232, 0.3); }
+        .sidebar-link i { width: 20px; text-align: center; font-size: 15px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s ease; border: none; text-decoration: none; white-space: nowrap; }
+        .btn-outline { background: white; color: #475569; border: 2px solid #E2E8F0; }
+        .btn-outline:hover { border-color: #0B7BE8; color: #0B7BE8; }
+        .btn-primary { background: #0B7BE8; color: white; }
+        .btn-primary:hover { background: #0967C7; }
+        #sidebarOverlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 40; }
+        #sidebarOverlay.active { display: block; }
+        .form-input { width: 100%; padding: 10px 14px; border: 2px solid #E2E8F0; border-radius: 10px; font-size: 13px; outline: none; transition: border .2s; }
+        .form-input:focus { border-color: #0B7BE8; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebarOverlay"></div>
+
+    <div class="flex min-h-screen">
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white border-r border-slate-200 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-5 border-b border-slate-100">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 group">
+                    <img src="../assets/img/logo.png" alt="Karyakata" class="h-10 w-auto" onerror="this.style.display='none'" />
+                    <span class="font-display text-lg font-black leading-none"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
+                </a>
+                <div class="mt-3 flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 bg-gold-100 text-gold-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <i class="fa-solid fa-shield-halved text-[8px]"></i> ADMIN PANEL
+                    </span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-2">MENU UTAMA</p>
+                <a href="admin-dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a>
+                <a href="admin-order.html" class="sidebar-link"><i class="fa-solid fa-receipt"></i> <span>Order</span></a>
+                <a href="admin-invoice.html" class="sidebar-link active"><i class="fa-solid fa-file-invoice"></i> <span>Invoice</span></a>
+                <a href="admin-konfirmasi.html" class="sidebar-link"><i class="fa-solid fa-money-check-dollar"></i> <span>Konfirmasi & Akses</span></a>
+                <a href="admin-penjualan.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
+                <a href="admin-author.html" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
+                <a href="admin-naskah.html" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
+                <a href="admin-pesan.html" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
+                <a href="admin-subscriber.html" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">KONTEN</p>
+                <a href="admin-buku.html" class="sidebar-link"><i class="fa-solid fa-book"></i> <span>Buku / Katalog</span></a>
+                <a href="admin-blog.html" class="sidebar-link"><i class="fa-solid fa-newspaper"></i> <span>Blog</span></a>
+                <a href="admin-mitra.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> <span>Mitra &amp; Komunitas</span></a>
+                <a href="admin-sertifikat.html" class="sidebar-link"><i class="fa-solid fa-certificate"></i> <span>Sertifikat Penulis</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">LAINNYA</p>
+                <a href="../index.html" target="_blank" class="sidebar-link"><i class="fa-solid fa-external-link-alt"></i> <span>Lihat Website</span></a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-2xl p-3">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate" id="userEmail">admin@...</p>
+                            <p class="text-[10px] text-slate-500">Administrator</p>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="w-full btn btn-outline text-xs justify-center">
+                        <i class="fa-solid fa-right-from-bracket text-[10px]"></i> <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="flex-1 min-w-0">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-lg border-b border-slate-200">
+                <div class="flex items-center justify-between px-4 md:px-6 h-16">
+                    <div class="flex items-center gap-3">
+                        <button id="sidebarToggle" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-bars"></i></button>
+                        <div>
+                            <h1 class="font-display text-lg md:text-xl font-black text-slate-800">Invoice</h1>
+                            <p class="text-[11px] text-slate-500 hidden md:block">Buat & kelola invoice penulis</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="refreshBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Refresh</span></button>
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-4 md:p-6 space-y-6">
+
+                <!-- FORM INVOICE -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-sky-600"><i class="fa-solid fa-plus"></i></div>
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Buat Invoice Baru</h2>
+                            <p class="text-[11px] text-slate-500">Nomor invoice akan dibuat otomatis.</p>
+                        </div>
+                    </div>
+
+                    <form id="invoiceForm" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelanggan <span class="text-red-500">*</span></label>
+                                <input type="text" id="namaPelanggan" class="form-input" required placeholder="Contoh: La Ode Rely" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kode Pelanggan</label>
+                                <input type="text" id="kodePelanggan" class="form-input" placeholder="Opsional" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Dikirim Ke / Instansi</label>
+                                <input type="text" id="dikirimKe" class="form-input" placeholder="Contoh: SMKN 2 Kota Gorontalo" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Invoice <span class="text-red-500">*</span></label>
+                                <input type="date" id="tanggalInvoice" class="form-input" required />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jasa Ekspedisi</label>
+                                <input type="text" id="jasaEkspedisi" class="form-input" placeholder="Contoh: J&T" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Deadline</label>
+                                <input type="date" id="deadline" class="form-input" />
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Judul Produk <span class="text-red-500">*</span></label>
+                                <input type="text" id="produk" class="form-input" required placeholder="Contoh: PAKET ANTOLOGI CERITA SEBELUM BEL BERBUNYI" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Ukuran</label>
+                                <input type="text" id="ukuran" class="form-input" placeholder="14X20" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kertas Isi</label>
+                                <input type="text" id="kertas" class="form-input" placeholder="BOOKPAPER" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Laminasi</label>
+                                <input type="text" id="laminasi" class="form-input" placeholder="DOFF" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Halaman (HLM)</label>
+                                <input type="number" id="halaman" class="form-input" placeholder="261" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah (JML) <span class="text-red-500">*</span></label>
+                                <input type="number" id="jumlah" class="form-input" required value="1" min="1" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan <span class="text-red-500">*</span></label>
+                                <input type="number" id="hargaSatuan" class="form-input" required value="0" min="0" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Status Pembayaran</label>
+                                <select id="status" class="form-input">
+                                    <option value="belum">Belum Dibayar</option>
+                                    <option value="dp">DP Diterima</option>
+                                    <option value="lunas">Lunas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nominal DP (opsional)</label>
+                                <input type="number" id="dpNominal" class="form-input" value="0" min="0" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Informasi Tambahan</label>
+                            <textarea id="infoTambahan" class="form-input" rows="3" placeholder="Estimasi waktu pengerjaan 7-10 hari kerja..."></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <button type="submit" id="submitBtn" class="btn btn-primary px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-file-invoice"></i> Simpan Invoice
+                            </button>
+                            <button type="reset" class="btn btn-outline px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-eraser"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- DAFTAR INVOICE -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Daftar Invoice</h2>
+                            <p class="text-[11px] text-slate-500">Semua invoice yang sudah dibuat.</p>
+                        </div>
+                        <button id="reloadBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                    <div id="invoiceList" class="space-y-3">
+                        <div class="skeleton h-20 w-full"></div>
+                        <div class="skeleton h-20 w-full"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+
+    <script>
+    // ========================================
+    // ADMIN INVOICE — MAIN SCRIPT
+    // ========================================
+    let currentUser = null;
+
+    const userEmail = document.getElementById('userEmail');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const toastWrap = document.getElementById('toastWrap');
+
+    function showToast(message, type = 'info') {
+        const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500', warning: 'bg-gold-500' };
+        const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+        const toast = document.createElement('div');
+        toast.className = `${colors[type]} text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold max-w-sm`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span class="flex-1">${message}</span>`;
+        toastWrap.appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function rp(n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); }
+
+    function formatDateID(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function statusBadge(status) {
+        if (status === 'lunas') return '<span class="text-[10px] font-bold bg-green-100 text-green-700 px-2 py-1 rounded-full">Lunas</span>';
+        if (status === 'dp') return '<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded-full">DP Diterima</span>';
+        return '<span class="text-[10px] font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Belum Dibayar</span>';
+    }
+
+    async function checkAuth() {
+        try {
+            const user = await getCurrentUser();
+            if (!user) { window.location.href = 'admin-login.html'; return false; }
+            currentUser = user;
+            userEmail.textContent = user.email;
+            return true;
+        } catch (err) {
+            window.location.href = 'admin-login.html';
+            return false;
+        }
+    }
+
+    // ========================================
+    // GENERATE KODE INVOICE
+    // Format: [INISIAL PRODUK]-[DDMMYY]
+    // ========================================
+    function makeInitials(text) {
+        const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN']);
+        const words = String(text || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const filtered = words.filter(w => !stop.has(w));
+        const use = (filtered.length >= 2 ? filtered : words);
+        return use.map(w => w[0]).join('').slice(0, 4) || 'INV';
+    }
+
+    function buildKodeInvoice(produk, tanggalStr) {
+        const initials = makeInitials(produk);
+        const d = tanggalStr ? new Date(tanggalStr) : new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = String(d.getFullYear()).slice(-2);
+        const year4 = String(d.getFullYear());
+        return `${initials}${year4}-${dd}${mm}${yy}`;
+    }
+
+    async function ensureUniqueKode(baseKode) {
+        // Kalau sudah ada, tambahkan -2, -3, dst
+        let kode = baseKode;
+        let n = 1;
+        while (true) {
+            const { data, error } = await supabaseClient
+                .from('invoices')
+                .select('id')
+                .eq('kode_invoice', kode)
+                .maybeSingle();
+            if (error) throw error;
+            if (!data) return kode;
+            n++;
+            kode = `${baseKode}-${n}`;
+        }
+    }
+
+    // ========================================
+    // SUBMIT INVOICE
+    // ========================================
+    document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+        try {
+            const produk = document.getElementById('produk').value.trim();
+            const tanggal = document.getElementById('tanggalInvoice').value;
+            const jumlah = parseInt(document.getElementById('jumlah').value || '1', 10);
+            const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value || '0');
+            const total = jumlah * hargaSatuan;
+
+            const baseKode = buildKodeInvoice(produk, tanggal);
+            const kodeInvoice = await ensureUniqueKode(baseKode);
+
+            const payload = {
+                kode_invoice: kodeInvoice,
+                tanggal: tanggal,
+                nama_pelanggan: document.getElementById('namaPelanggan').value.trim(),
+                kode_pelanggan: document.getElementById('kodePelanggan').value.trim() || null,
+                dikirim_ke: document.getElementById('dikirimKe').value.trim() || null,
+                jasa_ekspedisi: document.getElementById('jasaEkspedisi').value.trim() || null,
+                deadline: document.getElementById('deadline').value || null,
+                produk: produk,
+                ukuran: document.getElementById('ukuran').value.trim() || null,
+                kertas: document.getElementById('kertas').value.trim() || null,
+                laminasi: document.getElementById('laminasi').value.trim() || null,
+                halaman: document.getElementById('halaman').value ? parseInt(document.getElementById('halaman').value, 10) : null,
+                jumlah: jumlah,
+                harga_satuan: hargaSatuan,
+                total: total,
+                info_tambahan: document.getElementById('infoTambahan').value.trim() || null,
+                status: document.getElementById('status').value,
+                dp_nominal: parseFloat(document.getElementById('dpNominal').value || '0')
+            };
+
+            const { data, error } = await supabaseClient.from('invoices').insert([payload]).select().single();
+            if (error) throw error;
+
+            showToast(`Invoice ${kodeInvoice} tersimpan!`, 'success');
+            document.getElementById('invoiceForm').reset();
+            await loadInvoices();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal menyimpan: ' + err.message, 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
+
+    // ========================================
+    // LOAD INVOICES
+    // ========================================
+    async function loadInvoices() {
+        const wrap = document.getElementById('invoiceList');
+        try {
+            const { data, error } = await supabaseClient
+                .from('invoices')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                wrap.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Belum ada invoice.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = data.map(inv => {
+                const publicUrl = `../invoice.html?kode=${encodeURIComponent(inv.kode_invoice)}`;
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="font-display font-black text-slate-800">${escapeHtml(inv.kode_invoice)}</p>
+                                <p class="text-xs text-slate-500">${escapeHtml(inv.nama_pelanggan)} · ${rp(inv.total)}</p>
+                                <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(inv.produk)}</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Tanggal: ${formatDateID(inv.tanggal)}</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <div class="flex items-center gap-2">
+                                    ${statusBadge(inv.status)}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <a href="${publicUrl}" target="_blank" class="btn btn-primary text-xs">
+                                        <i class="fa-solid fa-eye"></i> Lihat
+                                    </a>
+                                    <button onclick="copyLink('${escapeHtml(inv.kode_invoice)}')" class="btn btn-outline text-xs">
+                                        <i class="fa-solid fa-link"></i> Salin Link
+                                    </button>
+                                    <button onclick="deleteInvoice('${inv.id}')" class="btn btn-outline text-xs">
+                                        <i class="fa-solid fa-trash text-red-500"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error(err);
+            wrap.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    window.copyLink = function(kode) {
+        const url = `${window.location.origin}${window.location.pathname.replace(/admin\/admin-invoice\.html$/, '')}invoice.html?kode=${encodeURIComponent(kode)}`;
+        // fallback jika path tidak seperti biasa
+        const finalUrl = url.includes('admin/') ? new URL(`../../invoice.html?kode=${encodeURIComponent(kode)}`, window.location.href).href : url;
+        navigator.clipboard.writeText(finalUrl).then(() => {
+            showToast('Link invoice tersalin!', 'success');
+        }).catch(() => {
+            prompt('Salin link ini:', finalUrl);
+        });
+    };
+
+    window.deleteInvoice = async function(id) {
+        if (!confirm('Hapus invoice ini?')) return;
+        try {
+            const { error } = await supabaseClient.from('invoices').delete().eq('id', id);
+            if (error) throw error;
+            showToast('Invoice dihapus', 'success');
+            await loadInvoices();
+        } catch (err) {
+            showToast('Gagal hapus: ' + err.message, 'error');
+        }
+    };
+
+    // ========================================
+    // EVENT LISTENERS
+    // ========================================
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        sidebarOverlay.classList.toggle('active');
+    });
+    sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        sidebarOverlay.classList.remove('active');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (confirm('Logout dari admin panel?')) {
+            await adminSignOut();
+            window.location.href = 'admin-login.html';
+        }
+    });
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+        await loadInvoices();
+        showToast('Data di-refresh', 'success');
+    });
+    document.getElementById('reloadBtn').addEventListener('click', loadInvoices);
+
+    // ========================================
+    // INIT
+    // ========================================
+    (async () => {
+        const ok = await checkAuth();
+        if (!ok) return;
+        // Default tanggal hari ini
+        document.getElementById('tanggalInvoice').valueAsDate = new Date();
+        await loadInvoices();
+    })();
+    </script>
+</body>
+</html>
