@@ -165,6 +165,10 @@
                     <span>DP</span>
                     <span class="dp-box" id="invDp">—</span>
                 </div>
+                                <div class="row">
+                    <span>Ongkir</span>
+                    <span id="invOngkir">—</span>
+                </div>
                 <div class="row grand">
                     <span>TOTAL</span>
                     <span id="invTotalGrand">—</span>
@@ -251,22 +255,38 @@
         }
 
         function downloadQris() {
-            const img = document.getElementById('qrisImg');
-            if (!img || !img.src) return;
-            fetch(img.src)
-                .then(res => { if (!res.ok) throw new Error('fetch gagal'); return res.blob(); })
-                .then(blob => {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'QRIS-Karyakata.png';
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    URL.revokeObjectURL(url);
-                })
-                .catch(() => window.open(img.src, '_blank'));
-        }
+    const img = document.getElementById('qrisImg');
+    if (!img || !img.complete || img.naturalWidth === 0) {
+        alert('Gambar QRIS belum siap atau tidak tersedia.');
+        return;
+    }
+
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                window.open(img.src, '_blank');
+                return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'QRIS-Karyakata.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
+    } catch (err) {
+        console.error('Download QRIS error:', err);
+        window.open(img.src, '_blank');
+    }
+}
 
         async function loadInvoice() {
             const params = new URLSearchParams(location.search);
@@ -311,7 +331,8 @@
 
                 document.getElementById('invInfoTambahan').textContent = data.info_tambahan || 'Terima kasih.';
                 document.getElementById('invDp').textContent = data.dp_nominal > 0 ? rp(data.dp_nominal) : '-';
-                document.getElementById('invTotalGrand').textContent = rp(data.total);
+                                document.getElementById('invOngkir').textContent = rp(data.ongkir || 0);
+                document.getElementById('invTotalGrand').textContent = rp((data.total || 0) + (data.ongkir || 0));
 
                 // Status badge
                 const badge = document.getElementById('statusBadge');
