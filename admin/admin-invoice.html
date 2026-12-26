@@ -446,7 +446,12 @@
                 halaman = document.getElementById('halaman').value ? parseInt(document.getElementById('halaman').value, 10) : null;
             }
 
-            const tanggal = document.getElementById('tanggalInvoice').value;
+                       const tanggal = document.getElementById('tanggalInvoice').value;
+
+            if (!hargaSatuan || hargaSatuan <= 0) {
+                throw new Error('Harga Satuan wajib diisi dan harus lebih dari 0.');
+            }
+
             const subtotal = jumlah * hargaSatuan;
 
             const baseKode = buildKodeInvoice(produk, tanggal);
