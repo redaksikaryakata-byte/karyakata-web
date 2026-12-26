@@ -428,7 +428,7 @@
                 if (data.jenis_layanan === 'haki' && data.kode_haki && (data.status === 'dp' || data.status === 'lunas')) {
                     const box = document.getElementById('hakiNextBox');
                     const link = document.getElementById('hakiNextLink');
-                    link.href = `${window.location.origin}/haki-pengajuan?kode=${encodeURIComponent(data.kode_haki)}`;
+                    link.href = `${window.location.origin}/haki-akses`;
                     box.style.display = 'block';
                 }
 
