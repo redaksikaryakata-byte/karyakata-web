@@ -65,7 +65,7 @@
                 <a href="admin-penjualan.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
                 <a href="admin-author.html" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
                 <a href="admin-naskah.html" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
-<a href="admin-haki.html" class="sidebar-link"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
+                <a href="admin-haki.html" class="sidebar-link"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
                 <a href="admin-pesan.html" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
                 <a href="admin-subscriber.html" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
 
@@ -125,7 +125,15 @@
                         </div>
                     </div>
 
+                    <div id="hakiInfoBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-700 mb-4">
+                        <i class="fa-solid fa-stamp mr-1"></i>
+                        Invoice untuk layanan <b>HAKI</b>: <span id="hakiInfoJudul"></span>
+                    </div>
+
                     <form id="invoiceForm" class="space-y-4">
+                        <input type="hidden" id="jenisLayanan" value="buku" />
+                        <input type="hidden" id="hakiId" value="" />
+
                         <div class="grid md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelanggan <span class="text-red-500">*</span></label>
@@ -182,7 +190,7 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan <span class="text-red-500">*</span></label>
                                 <input type="number" id="hargaSatuan" class="form-input" required value="0" min="0" />
                             </div>
-                                                        <div>
+                            <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Ongkos Kirim (Ongkir)</label>
                                 <input type="number" id="ongkir" class="form-input" value="0" min="0" />
                             </div>
@@ -283,22 +291,21 @@
     async function checkAuth() {
         try {
             const user = await getCurrentUser();
-            if (!user) { window.location.href = 'admin-login.html'; return false; }
+            if (!user) { window.location.href = 'admin-login'; return false; }
             currentUser = user;
             userEmail.textContent = user.email;
             return true;
         } catch (err) {
-            window.location.href = 'admin-login.html';
+            window.location.href = 'admin-login';
             return false;
         }
     }
 
     // ========================================
     // GENERATE KODE INVOICE
-    // Format: [INISIAL PRODUK]-[DDMMYY]
     // ========================================
     function makeInitials(text) {
-        const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN']);
+        const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN', 'JASA', 'PENGURUSAN', 'LAYANAN']);
         const words = String(text || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
         const filtered = words.filter(w => !stop.has(w));
         const use = (filtered.length >= 2 ? filtered : words);
@@ -316,7 +323,6 @@
     }
 
     async function ensureUniqueKode(baseKode) {
-        // Kalau sudah ada, tambahkan -2, -3, dst
         let kode = baseKode;
         let n = 1;
         while (true) {
@@ -329,6 +335,43 @@
             if (!data) return kode;
             n++;
             kode = `${baseKode}-${n}`;
+        }
+    }
+
+    // ========================================
+    // PREFILL DARI DATA HAKI (?haki=<id>)
+    // ========================================
+    async function prefillFromHaki() {
+        const params = new URLSearchParams(location.search);
+        const hakiId = params.get('haki');
+        if (!hakiId) return;
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('haki_submissions')
+                .select('*')
+                .eq('id', hakiId)
+                .maybeSingle();
+            if (error) throw error;
+            if (!data) { showToast('Data HAKI tidak ditemukan', 'error'); return; }
+
+            document.getElementById('jenisLayanan').value = 'haki';
+            document.getElementById('hakiId').value = data.id;
+            document.getElementById('namaPelanggan').value = data.nama_klien || '';
+            document.getElementById('produk').value = `Jasa Pengurusan HAKI — ${data.judul_karya}`;
+            document.getElementById('infoTambahan').value =
+                `Pengajuan HAKI kode ${data.kode}. ${data.judul_karya ? 'Judul karya: ' + data.judul_karya + '.' : ''}`;
+
+            const box = document.getElementById('hakiInfoBox');
+            if (box) {
+                box.classList.remove('hidden');
+                document.getElementById('hakiInfoJudul').textContent = `${data.kode} — ${data.judul_karya}`;
+            }
+
+            showToast('Form invoice terisi dari data HAKI', 'success');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal memuat data HAKI: ' + err.message, 'error');
         }
     }
 
@@ -347,7 +390,7 @@
             const tanggal = document.getElementById('tanggalInvoice').value;
             const jumlah = parseInt(document.getElementById('jumlah').value || '1', 10);
             const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value || '0');
-                        const ongkir = parseFloat(document.getElementById('ongkir').value || '0');
+            const ongkir = parseFloat(document.getElementById('ongkir').value || '0');
             const subtotal = jumlah * hargaSatuan;
             const total = subtotal + ongkir;
 
@@ -368,12 +411,14 @@
                 laminasi: document.getElementById('laminasi').value.trim() || null,
                 halaman: document.getElementById('halaman').value ? parseInt(document.getElementById('halaman').value, 10) : null,
                 jumlah: jumlah,
-                                harga_satuan: hargaSatuan,
+                harga_satuan: hargaSatuan,
                 total: subtotal,
                 ongkir: ongkir,
                 info_tambahan: document.getElementById('infoTambahan').value.trim() || null,
                 status: document.getElementById('status').value,
-                dp_nominal: parseFloat(document.getElementById('dpNominal').value || '0')
+                dp_nominal: parseFloat(document.getElementById('dpNominal').value || '0'),
+                jenis_layanan: document.getElementById('jenisLayanan').value || 'buku',
+                haki_id: document.getElementById('hakiId').value || null
             };
 
             const { data, error } = await supabaseClient.from('invoices').insert([payload]).select().single();
@@ -381,6 +426,10 @@
 
             showToast(`Invoice ${kodeInvoice} tersimpan!`, 'success');
             document.getElementById('invoiceForm').reset();
+            document.getElementById('jenisLayanan').value = 'buku';
+            document.getElementById('hakiId').value = '';
+            document.getElementById('hakiInfoBox').classList.add('hidden');
+            document.getElementById('tanggalInvoice').valueAsDate = new Date();
             await loadInvoices();
         } catch (err) {
             console.error(err);
@@ -409,14 +458,17 @@
             }
 
             wrap.innerHTML = data.map(inv => {
-                const publicUrl = `../invoice.html?kode=${encodeURIComponent(inv.kode_invoice)}`;
+                const publicUrl = `../invoice?kode=${encodeURIComponent(inv.kode_invoice)}`;
+                const badgeJenis = inv.jenis_layanan === 'haki'
+                    ? '<span class="text-[9px] font-bold bg-gold-100 text-gold-700 px-1.5 py-0.5 rounded-full uppercase mr-1">HAKI</span>'
+                    : '<span class="text-[9px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full uppercase mr-1">Buku</span>';
                 return `
                     <div class="border border-slate-200 rounded-xl p-4">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
                                 <p class="font-display font-black text-slate-800">${escapeHtml(inv.kode_invoice)}</p>
-                                                                <p class="text-xs text-slate-500">${escapeHtml(inv.nama_pelanggan)} · ${rp((inv.total || 0) + (inv.ongkir || 0))}</p>
-                                <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(inv.produk)}</p>
+                                <p class="text-xs text-slate-500">${escapeHtml(inv.nama_pelanggan)} · ${rp((inv.total || 0) + (inv.ongkir || 0))}</p>
+                                <p class="text-[11px] text-slate-500 mt-1">${badgeJenis}${escapeHtml(inv.produk)}</p>
                                 <p class="text-[10px] text-slate-400 mt-1">Tanggal: ${formatDateID(inv.tanggal)}</p>
                             </div>
                             <div class="flex flex-col items-end gap-2">
@@ -446,9 +498,7 @@
     }
 
     window.copyLink = function(kode) {
-        const url = `${window.location.origin}${window.location.pathname.replace(/admin\/admin-invoice\.html$/, '')}invoice.html?kode=${encodeURIComponent(kode)}`;
-        // fallback jika path tidak seperti biasa
-        const finalUrl = url.includes('admin/') ? new URL(`../../invoice.html?kode=${encodeURIComponent(kode)}`, window.location.href).href : url;
+        const finalUrl = `${window.location.origin}/invoice?kode=${encodeURIComponent(kode)}`;
         navigator.clipboard.writeText(finalUrl).then(() => {
             showToast('Link invoice tersalin!', 'success');
         }).catch(() => {
@@ -482,7 +532,7 @@
     document.getElementById('logoutBtn').addEventListener('click', async () => {
         if (confirm('Logout dari admin panel?')) {
             await adminSignOut();
-            window.location.href = 'admin-login.html';
+            window.location.href = 'admin-login';
         }
     });
     document.getElementById('refreshBtn').addEventListener('click', async () => {
@@ -497,8 +547,8 @@
     (async () => {
         const ok = await checkAuth();
         if (!ok) return;
-        // Default tanggal hari ini
         document.getElementById('tanggalInvoice').valueAsDate = new Date();
+        await prefillFromHaki();
         await loadInvoices();
     })();
     </script>

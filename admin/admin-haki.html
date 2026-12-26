@@ -45,7 +45,7 @@
     <div class="flex min-h-screen">
         <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white border-r border-slate-200 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
             <div class="p-5 border-b border-slate-100">
-                <a href="admin-dashboard.html" class="flex items-center gap-3 group">
+                <a href="admin-dashboard" class="flex items-center gap-3 group">
                     <img src="../assets/img/logo.png" alt="Karyakata" class="h-10 w-auto" onerror="this.style.display='none'" />
                     <span class="font-display text-lg font-black leading-none"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
                 </a>
@@ -58,26 +58,25 @@
 
             <nav class="flex-1 overflow-y-auto p-4 space-y-1">
                 <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-2">MENU UTAMA</p>
-                <a href="admin-dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a>
-                <a href="admin-order.html" class="sidebar-link"><i class="fa-solid fa-receipt"></i> <span>Order</span></a>
-                <a href="admin-invoice.html" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> <span>Invoice</span></a>
-                <a href="admin-konfirmasi.html" class="sidebar-link"><i class="fa-solid fa-money-check-dollar"></i> <span>Konfirmasi & Akses</span></a>
-                <a href="admin-penjualan.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
-                <a href="admin-author.html" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
-               <a href="admin-naskah.html" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
-<a href="admin-haki.html" class="sidebar-link"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
-                <a href="admin-haki.html" class="sidebar-link active"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
-                <a href="admin-pesan.html" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
-                <a href="admin-subscriber.html" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
+                <a href="admin-dashboard" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a>
+                <a href="admin-order" class="sidebar-link"><i class="fa-solid fa-receipt"></i> <span>Order</span></a>
+                <a href="admin-invoice" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> <span>Invoice</span></a>
+                <a href="admin-konfirmasi" class="sidebar-link"><i class="fa-solid fa-money-check-dollar"></i> <span>Konfirmasi & Akses</span></a>
+                <a href="admin-penjualan" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
+                <a href="admin-author" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
+                <a href="admin-naskah" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
+                <a href="admin-haki" class="sidebar-link active"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
+                <a href="admin-pesan" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
+                <a href="admin-subscriber" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
 
                 <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">KONTEN</p>
-                <a href="admin-buku.html" class="sidebar-link"><i class="fa-solid fa-book"></i> <span>Buku / Katalog</span></a>
-                <a href="admin-blog.html" class="sidebar-link"><i class="fa-solid fa-newspaper"></i> <span>Blog</span></a>
-                <a href="admin-mitra.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> <span>Mitra &amp; Komunitas</span></a>
-                <a href="admin-sertifikat.html" class="sidebar-link"><i class="fa-solid fa-certificate"></i> <span>Sertifikat Penulis</span></a>
+                <a href="admin-buku" class="sidebar-link"><i class="fa-solid fa-book"></i> <span>Buku / Katalog</span></a>
+                <a href="admin-blog" class="sidebar-link"><i class="fa-solid fa-newspaper"></i> <span>Blog</span></a>
+                <a href="admin-mitra" class="sidebar-link"><i class="fa-solid fa-handshake"></i> <span>Mitra &amp; Komunitas</span></a>
+                <a href="admin-sertifikat" class="sidebar-link"><i class="fa-solid fa-certificate"></i> <span>Sertifikat Penulis</span></a>
 
                 <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">LAINNYA</p>
-                <a href="../index.html" target="_blank" class="sidebar-link"><i class="fa-solid fa-external-link-alt"></i> <span>Lihat Website</span></a>
+                <a href="../index" target="_blank" class="sidebar-link"><i class="fa-solid fa-external-link-alt"></i> <span>Lihat Website</span></a>
             </nav>
 
             <div class="p-4 border-t border-slate-100">
@@ -147,18 +146,33 @@
                     </form>
                 </div>
 
-                <!-- DAFTAR PENGAJUAN -->
+                <!-- DAFTAR PENGAJUAN AKTIF -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h2 class="font-display font-black text-slate-800">Daftar Pengajuan HAKI</h2>
-                            <p class="text-[11px] text-slate-500">Semua pengajuan yang sudah dibuat.</p>
+                            <p class="text-[11px] text-slate-500">Pengajuan aktif (berkas akan dihapus otomatis 7 hari setelah sertifikat terbit).</p>
                         </div>
                         <button id="reloadBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
                     </div>
                     <div id="hakiList" class="space-y-3">
                         <div class="skeleton h-20 w-full"></div>
                         <div class="skeleton h-20 w-full"></div>
+                    </div>
+                </div>
+
+                <!-- ARSIP HAKI -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Arsip HAKI</h2>
+                            <p class="text-[11px] text-slate-500">Riwayat pengajuan yang berkasnya sudah dihapus otomatis.</p>
+                        </div>
+                        <button id="reloadArchiveBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                    <div id="hakiArchiveList" class="space-y-2">
+                        <div class="skeleton h-14 w-full"></div>
+                        <div class="skeleton h-14 w-full"></div>
                     </div>
                 </div>
 
@@ -222,12 +236,12 @@
     async function checkAuth() {
         try {
             const user = await getCurrentUser();
-            if (!user) { window.location.href = 'admin-login.html'; return false; }
+            if (!user) { window.location.href = 'admin-login'; return false; }
             currentUser = user;
             userEmail.textContent = user.email;
             return true;
         } catch (err) {
-            window.location.href = 'admin-login.html';
+            window.location.href = 'admin-login';
             return false;
         }
     }
@@ -351,8 +365,38 @@
         }
     }
 
+    async function loadArchive() {
+        const wrap = document.getElementById('hakiArchiveList');
+        try {
+            const { data, error } = await supabaseClient
+                .from('haki_archive')
+                .select('*')
+                .order('archived_at', { ascending: false });
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                wrap.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">Belum ada arsip.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = data.map(a => `
+                <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="font-display font-black text-slate-800 text-sm">${escapeHtml(a.kode)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(a.nama_klien || '-')} · ${escapeHtml(a.judul_karya)}</p>
+                        <p class="text-[10px] text-slate-400">Diajukan: ${a.tanggal_pengajuan ? new Date(a.tanggal_pengajuan).toLocaleDateString('id-ID') : '-'} · Selesai: ${a.tanggal_selesai ? new Date(a.tanggal_selesai).toLocaleDateString('id-ID') : '-'}</p>
+                    </div>
+                    <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-full">Arsip</span>
+                </div>
+            `).join('');
+        } catch (err) {
+            console.error(err);
+            wrap.innerHTML = `<div class="text-center py-6 text-red-500 text-sm">Gagal memuat arsip: ${escapeHtml(err.message)}</div>`;
+        }
+    }
+
     window.copyClientLink = function(kode) {
-        const url = `${window.location.origin}/haki-pengajuan.html?kode=${encodeURIComponent(kode)}`;
+        const url = `${window.location.origin}/haki-pengajuan?kode=${encodeURIComponent(kode)}`;
         navigator.clipboard.writeText(url).then(() => showToast('Link klien tersalin!', 'success'))
             .catch(() => prompt('Salin link ini:', url));
     };
@@ -383,6 +427,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div><p class="text-[10px] font-bold text-slate-500">STATUS</p>${statusLabel(data.status)}</div>
                     <div><p class="text-[10px] font-bold text-slate-500">JUDUL KARYA</p><p class="font-bold text-slate-800">${escapeHtml(data.judul_karya)}</p></div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <a href="../admin-invoice?haki=${data.id}" target="_blank" class="btn btn-primary text-xs">
+                        <i class="fa-solid fa-file-invoice"></i> Buat Invoice HAKI
+                    </a>
                 </div>
 
                 <div>
@@ -435,11 +485,11 @@
     window.setStatus = async function(newStatus) {
         if (!currentDetail) return;
         try {
-            const updateData = { status: newStatus, updated_at: new Date().toISOString() };
             if (newStatus === 'revisi') {
                 document.getElementById('revisiNoteWrap').classList.remove('hidden');
                 return;
             }
+            const updateData = { status: newStatus, updated_at: new Date().toISOString() };
             const { error } = await supabaseClient.from('haki_submissions').update(updateData).eq('id', currentDetail.id);
             if (error) throw error;
             currentDetail.status = newStatus;
@@ -546,19 +596,22 @@
     document.getElementById('logoutBtn').addEventListener('click', async () => {
         if (confirm('Logout dari admin panel?')) {
             await adminSignOut();
-            window.location.href = 'admin-login.html';
+            window.location.href = 'admin-login';
         }
     });
     document.getElementById('refreshBtn').addEventListener('click', async () => {
         await loadHaki();
+        await loadArchive();
         showToast('Data di-refresh', 'success');
     });
     document.getElementById('reloadBtn').addEventListener('click', loadHaki);
+    document.getElementById('reloadArchiveBtn').addEventListener('click', loadArchive);
 
     (async () => {
         const ok = await checkAuth();
         if (!ok) return;
         await loadHaki();
+        await loadArchive();
     })();
     </script>
 </body>
