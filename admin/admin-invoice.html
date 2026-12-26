@@ -458,10 +458,22 @@
             }
 
             wrap.innerHTML = data.map(inv => {
-                const publicUrl = `../invoice?kode=${encodeURIComponent(inv.kode_invoice)}`;
+                const publicUrl = `${window.location.origin}/invoice?kode=${encodeURIComponent(inv.kode_invoice)}`;
                 const badgeJenis = inv.jenis_layanan === 'haki'
                     ? '<span class="text-[9px] font-bold bg-gold-100 text-gold-700 px-1.5 py-0.5 rounded-full uppercase mr-1">HAKI</span>'
                     : '<span class="text-[9px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-full uppercase mr-1">Buku</span>';
+
+                const kodeHakiHtml = inv.kode_haki
+                    ? `<p class="text-[10px] text-gold-700 font-bold mt-1">Kode HAKI: ${escapeHtml(inv.kode_haki)} <button onclick="copyKodeHaki('${escapeHtml(inv.kode_haki)}')" class="text-sky-600 hover:underline">Salin</button></p>`
+                    : '';
+
+                const statusActionHtml = `
+                    <div class="flex items-center gap-1 mt-1">
+                        <button onclick="setInvoiceStatus('${inv.id}', 'dp')" class="text-[10px] font-bold px-2 py-1 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100">DP</button>
+                        <button onclick="setInvoiceStatus('${inv.id}', 'lunas')" class="text-[10px] font-bold px-2 py-1 rounded-full bg-green-50 text-green-700 hover:bg-green-100">Lunas</button>
+                        <button onclick="setInvoiceStatus('${inv.id}', 'belum')" class="text-[10px] font-bold px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 hover:bg-yellow-100">Belum</button>
+                    </div>`;
+
                 return `
                     <div class="border border-slate-200 rounded-xl p-4">
                         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -470,11 +482,13 @@
                                 <p class="text-xs text-slate-500">${escapeHtml(inv.nama_pelanggan)} · ${rp((inv.total || 0) + (inv.ongkir || 0))}</p>
                                 <p class="text-[11px] text-slate-500 mt-1">${badgeJenis}${escapeHtml(inv.produk)}</p>
                                 <p class="text-[10px] text-slate-400 mt-1">Tanggal: ${formatDateID(inv.tanggal)}</p>
+                                ${kodeHakiHtml}
                             </div>
                             <div class="flex flex-col items-end gap-2">
                                 <div class="flex items-center gap-2">
                                     ${statusBadge(inv.status)}
                                 </div>
+                                ${statusActionHtml}
                                 <div class="flex items-center gap-2">
                                     <a href="${publicUrl}" target="_blank" class="btn btn-primary text-xs">
                                         <i class="fa-solid fa-eye"></i> Lihat
@@ -496,6 +510,91 @@
             wrap.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat: ${escapeHtml(err.message)}</div>`;
         }
     }
+
+    window.copyKodeHaki = function(kode) {
+        navigator.clipboard.writeText(kode).then(() => showToast('Kode HAKI tersalin!', 'success'))
+            .catch(() => prompt('Salin kode HAKI:', kode));
+    };
+
+    function makeInitialsHaki(nama, judul) {
+        const initName = (() => {
+            const words = String(nama || '').trim().toUpperCase().split(/\s+/).filter(Boolean);
+            if (words.length === 0) return 'XX';
+            if (words.length === 1) return words[0].slice(0, 2);
+            return words[0][0] + words[words.length - 1][0];
+        })();
+        const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN']);
+        const words = String(judul || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const filtered = words.filter(w => !stop.has(w));
+        const use = filtered.length >= 1 ? filtered : words;
+        const initTitle = use.slice(0, 3).map(w => w[0]).join('') || 'KRY';
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = String(d.getFullYear()).slice(-2);
+        return `HAKI-${initName}-${dd}${mm}${yy}-${initTitle}`;
+    }
+
+    window.setInvoiceStatus = async function(invoiceId, newStatus) {
+        try {
+            const { data: inv, error: invErr } = await supabaseClient
+                .from('invoices')
+                .select('*')
+                .eq('id', invoiceId)
+                .single();
+            if (invErr) throw invErr;
+
+            const updateData = { status: newStatus };
+
+            // Jika HAKI dan status menjadi dp/lunas, dan belum ada kode_haki → buat pengajuan HAKI baru
+            if (inv.jenis_layanan === 'haki' && (newStatus === 'dp' || newStatus === 'lunas') && !inv.kode_haki) {
+                const namaKlien = inv.nama_pelanggan || 'Klien HAKI';
+                const judulKarya = (inv.produk || '').replace(/^Jasa Pengurusan HAKI\s*—\s*/i, '').trim() || 'Karya Tanpa Judul';
+
+                let baseKode = makeInitialsHaki(namaKlien, judulKarya);
+                let kode = baseKode, n = 1;
+                while (true) {
+                    const { data: existing, error: exErr } = await supabaseClient
+                        .from('haki_submissions')
+                        .select('id')
+                        .eq('kode', kode)
+                        .maybeSingle();
+                    if (exErr) throw exErr;
+                    if (!existing) break;
+                    n++;
+                    kode = `${baseKode}-${n}`;
+                }
+
+                const { data: hakiData, error: hakiErr } = await supabaseClient
+                    .from('haki_submissions')
+                    .insert([{
+                        kode: kode,
+                        nama_klien: namaKlien,
+                        judul_karya: judulKarya,
+                        status: 'menunggu_berkas',
+                        pencipta: []
+                    }])
+                    .select()
+                    .single();
+                if (hakiErr) throw hakiErr;
+
+                updateData.kode_haki = kode;
+                updateData.haki_id = hakiData.id;
+            }
+
+            const { error: updErr } = await supabaseClient
+                .from('invoices')
+                .update(updateData)
+                .eq('id', invoiceId);
+            if (updErr) throw updErr;
+
+            showToast('Status invoice diperbarui' + (updateData.kode_haki ? ' + Kode HAKI dibuat' : ''), 'success');
+            await loadInvoices();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal ubah status: ' + err.message, 'error');
+        }
+    };
 
     window.copyLink = function(kode) {
         const finalUrl = `${window.location.origin}/invoice?kode=${encodeURIComponent(kode)}`;

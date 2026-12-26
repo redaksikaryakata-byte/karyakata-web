@@ -7,12 +7,13 @@
     <link rel="icon" type="image/png" href="assets/img/favicon.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
         body { margin: 0; background: #eef2f6; padding: 24px; color: #111; }
         .invoice-sheet { width: 840px; max-width: 100%; margin: 0 auto; background: #fff; border: 2px solid #1f3864; padding: 26px 28px; }
         .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-     .brand img { height: 46px; display: block; margin-bottom: 8px; }
+        .brand img { height: 100px; display: block; margin-bottom: 8px; }
         .publisher-addr { font-size: 11px; line-height: 1.6; }
         .inv-block { text-align: right; min-width: 210px; }
         .inv-title { font-size: 34px; font-weight: 700; color: #8a94a6; letter-spacing: 1px; margin: 0 0 4px; }
@@ -63,15 +64,16 @@
             .no-print, .btn-download-qris { display: none; }
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
     <div class="no-print" id="topBar" style="max-width:840px;margin:0 auto 14px;display:none;justify-content:space-between;align-items:center">
         <a href="index.html" style="font-size:13px;color:#1f4e8c;text-decoration:none;font-weight:700">← Beranda</a>
-      <button onclick="downloadInvoicePDF()" style="background:#1f4e8c;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer">
-    Unduh Invoice
-</button>
+        <div style="display:flex;gap:8px;align-items:center">
+            <button onclick="downloadInvoicePDF()" style="background:#1f4e8c;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-weight:700;cursor:pointer">
+                Unduh Invoice
+            </button>
+        </div>
     </div>
 
     <div id="loadingState" class="loading-state">
@@ -166,7 +168,7 @@
                     <span>DP</span>
                     <span class="dp-box" id="invDp">—</span>
                 </div>
-                                <div class="row">
+                <div class="row">
                     <span>Ongkir</span>
                     <span id="invOngkir">—</span>
                 </div>
@@ -209,6 +211,13 @@
                     </button>
                 </div>
             </div>
+        </div>
+
+        <div id="hakiNextBox" class="no-print" style="display:none; margin-top:18px; text-align:center;">
+            <a id="hakiNextLink" href="#" style="display:inline-flex; align-items:center; gap:8px; background:#F5A623; color:#422006; font-weight:800; font-size:13px; padding:12px 22px; border-radius:10px; text-decoration:none;">
+                <i class="fa-solid fa-stamp"></i> Lanjut Isi Data HAKI
+            </a>
+            <p style="font-size:11px; color:#555; margin-top:6px;">Pembayaran sudah dikonfirmasi. Silakan lanjutkan pengisian data HAKI.</p>
         </div>
 
         <div class="sign">
@@ -254,78 +263,83 @@
                 setTimeout(() => btn.textContent = old, 1500);
             }).catch(() => alert('Gagal menyalin. Salin manual: ' + text));
         }
-function downloadInvoicePDF() {
-    const sheet = document.getElementById('invoiceSheet');
-    if (!sheet) return;
 
-    const kode = document.getElementById('invKode')?.textContent || 'invoice';
-
-    // Clone elemen agar tidak mengganggu tampilan asli
-    const clone = sheet.cloneNode(true);
-    clone.style.display = 'block';
-    clone.style.boxShadow = 'none';
-    clone.style.margin = '0';
-    clone.style.width = '840px';
-
-    // Sembunyikan tombol yang tidak perlu ikut terunduh
-    clone.querySelectorAll('.btn-download-qris, .no-print, button').forEach(el => el.remove());
-
-    const wrapper = document.createElement('div');
-    wrapper.style.position = 'fixed';
-    wrapper.style.left = '-9999px';
-    wrapper.style.top = '0';
-    wrapper.appendChild(clone);
-    document.body.appendChild(wrapper);
-
-    const opt = {
-        margin: 0,
-        filename: `Invoice-${kode}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'px', format: [840, 1188], orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(clone).save().then(() => {
-        wrapper.remove();
-    }).catch(err => {
-        console.error(err);
-        wrapper.remove();
-        alert('Gagal mengunduh invoice: ' + err.message);
-    });
-}
         function downloadQris() {
-    const img = document.getElementById('qrisImg');
-    if (!img || !img.complete || img.naturalWidth === 0) {
-        alert('Gambar QRIS belum siap atau tidak tersedia.');
-        return;
-    }
+            const img = document.getElementById('qrisImg');
+            if (!img) return;
 
-    try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
+            const doDownload = () => {
+                if (!img.naturalWidth) {
+                    alert('Gambar QRIS tidak tersedia.');
+                    return;
+                }
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+                    canvas.getContext('2d').drawImage(img, 0, 0);
+                    canvas.toBlob((blob) => {
+                        if (!blob) { window.open(img.src, '_blank'); return; }
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'QRIS-Karyakata.png';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    }, 'image/png');
+                } catch (err) {
+                    window.open(img.src, '_blank');
+                }
+            };
 
-        canvas.toBlob((blob) => {
-            if (!blob) {
-                window.open(img.src, '_blank');
-                return;
+            if (img.complete && img.naturalWidth > 0) {
+                doDownload();
+            } else {
+                img.addEventListener('load', doDownload, { once: true });
+                img.addEventListener('error', () => alert('Gambar QRIS gagal dimuat. Pastikan file assets/img/qris.png ada.'), { once: true });
+                img.src = img.src + (img.src.includes('?') ? '&t=' : '?t=') + Date.now();
             }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'QRIS-Karyakata.png';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }, 'image/png');
-    } catch (err) {
-        console.error('Download QRIS error:', err);
-        window.open(img.src, '_blank');
-    }
-}
+        }
+
+        function downloadInvoicePDF() {
+            const sheet = document.getElementById('invoiceSheet');
+            if (!sheet) return;
+
+            const kode = document.getElementById('invKode')?.textContent || 'invoice';
+
+            const clone = sheet.cloneNode(true);
+            clone.style.display = 'block';
+            clone.style.boxShadow = 'none';
+            clone.style.margin = '0';
+            clone.style.width = '840px';
+
+            clone.querySelectorAll('.btn-download-qris, .no-print, button').forEach(el => el.remove());
+
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '-9999px';
+            wrapper.style.top = '0';
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+
+            const opt = {
+                margin: 0,
+                filename: `Invoice-${kode}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+                jsPDF: { unit: 'px', format: [840, 1188], orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clone).save().then(() => {
+                wrapper.remove();
+            }).catch(err => {
+                console.error(err);
+                wrapper.remove();
+                alert('Gagal mengunduh invoice: ' + err.message);
+            });
+        }
 
         async function loadInvoice() {
             const params = new URLSearchParams(location.search);
@@ -347,7 +361,6 @@ function downloadInvoicePDF() {
                     return;
                 }
 
-                // Isi data
                 document.getElementById('invTanggal').textContent = formatDateDMY(data.tanggal);
                 document.getElementById('invKode').textContent = data.kode_invoice;
                 document.getElementById('invKodePelanggan').textContent = data.kode_pelanggan || '';
@@ -370,10 +383,9 @@ function downloadInvoicePDF() {
 
                 document.getElementById('invInfoTambahan').textContent = data.info_tambahan || 'Terima kasih.';
                 document.getElementById('invDp').textContent = data.dp_nominal > 0 ? rp(data.dp_nominal) : '-';
-                                document.getElementById('invOngkir').textContent = rp(data.ongkir || 0);
+                document.getElementById('invOngkir').textContent = rp(data.ongkir || 0);
                 document.getElementById('invTotalGrand').textContent = rp((data.total || 0) + (data.ongkir || 0));
 
-                // Status badge
                 const badge = document.getElementById('statusBadge');
                 if (data.status === 'lunas') {
                     badge.textContent = 'Lunas';
@@ -389,6 +401,14 @@ function downloadInvoicePDF() {
                 document.getElementById('invoiceSheet').style.display = 'block';
                 document.getElementById('topBar').style.display = 'flex';
                 document.title = `Invoice ${data.kode_invoice} — Karyakata.id`;
+
+                // Tombol lanjut HAKI
+                if (data.jenis_layanan === 'haki' && data.kode_haki && (data.status === 'dp' || data.status === 'lunas')) {
+                    const box = document.getElementById('hakiNextBox');
+                    const link = document.getElementById('hakiNextLink');
+                    link.href = `${window.location.origin}/haki-pengajuan?kode=${encodeURIComponent(data.kode_haki)}`;
+                    box.style.display = 'block';
+                }
 
             } catch (err) {
                 console.error(err);
