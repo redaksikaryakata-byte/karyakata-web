@@ -135,6 +135,13 @@
 
                         <div class="grid md:grid-cols-2 gap-4">
                             <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan <span class="text-red-500">*</span></label>
+                                <select id="jenisLayanan" class="form-input">
+                                    <option value="buku">Buku / Penerbitan</option>
+                                    <option value="haki">Layanan HAKI</option>
+                                </select>
+                            </div>
+                            <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pelanggan <span class="text-red-500">*</span></label>
                                 <input type="text" id="namaPelanggan" class="form-input" required placeholder="Contoh: La Ode Rely" />
                             </div>
@@ -160,46 +167,67 @@
                             </div>
                         </div>
 
-                        <div class="grid md:grid-cols-3 gap-4">
-                            <div class="md:col-span-2">
+                        <!-- FIELD BUKU -->
+                        <div id="bukuFields" class="space-y-4">
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Judul Produk <span class="text-red-500">*</span></label>
+                                    <input type="text" id="produk" class="form-input" placeholder="Contoh: PAKET ANTOLOGI CERITA SEBELUM BEL BERBUNYI" />
+                                </div>
                                 <div>
-    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan <span class="text-red-500">*</span></label>
-    <select id="jenisLayanan" class="form-input">
-        <option value="buku">Buku / Penerbitan</option>
-        <option value="haki">Layanan HAKI</option>
-    </select>
-</div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan / Judul Produk <span class="text-red-500">*</span></label>
-                                <input type="text" id="produk" class="form-input" required placeholder="Contoh: PAKET ANTOLOGI CERITA SEBELUM BEL BERBUNYI" />
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ukuran</label>
+                                    <input type="text" id="ukuran" class="form-input" placeholder="14X20" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Kertas Isi</label>
+                                    <input type="text" id="kertas" class="form-input" placeholder="BOOKPAPER" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Laminasi</label>
+                                    <input type="text" id="laminasi" class="form-input" placeholder="DOFF" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Halaman (HLM)</label>
+                                    <input type="number" id="halaman" class="form-input" placeholder="261" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah (JML) <span class="text-red-500">*</span></label>
+                                    <input type="number" id="jumlah" class="form-input" value="1" min="1" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan <span class="text-red-500">*</span></label>
+                                    <input type="number" id="hargaSatuan" class="form-input" value="0" min="0" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ongkos Kirim (Ongkir)</label>
+                                    <input type="number" id="ongkir" class="form-input" value="0" min="0" />
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Ukuran</label>
-                                <input type="text" id="ukuran" class="form-input" placeholder="14X20" />
+                        </div>
+
+                        <!-- FIELD HAKI -->
+                        <div id="hakiFields" class="space-y-4 hidden">
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Judul Karya / Keterangan <span class="text-red-500">*</span></label>
+                                    <input type="text" id="produkHaki" class="form-input" placeholder="Contoh: Pembelajaran Edukatif Madrasah" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah <span class="text-red-500">*</span></label>
+                                    <input type="number" id="jumlahHaki" class="form-input" value="1" min="1" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan <span class="text-red-500">*</span></label>
+                                    <input type="number" id="hargaSatuanHaki" class="form-input" value="0" min="0" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Ongkos Kirim (Ongkir)</label>
+                                    <input type="number" id="ongkirHaki" class="form-input" value="0" min="0" />
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Kertas Isi</label>
-                                <input type="text" id="kertas" class="form-input" placeholder="BOOKPAPER" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Laminasi</label>
-                                <input type="text" id="laminasi" class="form-input" placeholder="DOFF" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Halaman (HLM)</label>
-                                <input type="number" id="halaman" class="form-input" placeholder="261" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah (JML) <span class="text-red-500">*</span></label>
-                                <input type="number" id="jumlah" class="form-input" required value="1" min="1" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Harga Satuan <span class="text-red-500">*</span></label>
-                                <input type="number" id="hargaSatuan" class="form-input" required value="0" min="0" />
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Ongkos Kirim (Ongkir)</label>
-                                <input type="number" id="ongkir" class="form-input" value="0" min="0" />
-                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Status Pembayaran</label>
                                 <select id="status" class="form-input">
@@ -255,9 +283,6 @@
     <script src="../assets/js/supabase-client.js"></script>
 
     <script>
-    // ========================================
-    // ADMIN INVOICE — MAIN SCRIPT
-    // ========================================
     let currentUser = null;
 
     const userEmail = document.getElementById('userEmail');
@@ -294,6 +319,14 @@
         return '<span class="text-[10px] font-bold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Belum Dibayar</span>';
     }
 
+    function toggleJenisFields() {
+        const jenis = document.getElementById('jenisLayanan').value;
+        document.getElementById('bukuFields').classList.toggle('hidden', jenis === 'haki');
+        document.getElementById('hakiFields').classList.toggle('hidden', jenis !== 'haki');
+    }
+
+    document.getElementById('jenisLayanan').addEventListener('change', toggleJenisFields);
+
     async function checkAuth() {
         try {
             const user = await getCurrentUser();
@@ -307,9 +340,6 @@
         }
     }
 
-    // ========================================
-    // GENERATE KODE INVOICE
-    // ========================================
     function makeInitials(text) {
         const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN', 'JASA', 'PENGURUSAN', 'LAYANAN']);
         const words = String(text || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
@@ -344,9 +374,6 @@
         }
     }
 
-    // ========================================
-    // PREFILL DARI DATA HAKI (?haki=<id>)
-    // ========================================
     async function prefillFromHaki() {
         const params = new URLSearchParams(location.search);
         const hakiId = params.get('haki');
@@ -364,9 +391,12 @@
             document.getElementById('jenisLayanan').value = 'haki';
             document.getElementById('hakiId').value = data.id;
             document.getElementById('namaPelanggan').value = data.nama_klien || '';
-            document.getElementById('produk').value = `Jasa Pengurusan HAKI — ${data.judul_karya}`;
+            document.getElementById('produkHaki').value = data.judul_karya || '';
+            document.getElementById('jumlahHaki').value = 1;
+            document.getElementById('hargaSatuanHaki').value = 0;
+            document.getElementById('ongkirHaki').value = 0;
             document.getElementById('infoTambahan').value =
-                `Pengajuan HAKI kode ${data.kode}. ${data.judul_karya ? 'Judul karya: ' + data.judul_karya + '.' : ''}`;
+                `Pengajuan HAKI kode ${data.kode}.`;
 
             const box = document.getElementById('hakiInfoBox');
             if (box) {
@@ -374,6 +404,7 @@
                 document.getElementById('hakiInfoJudul').textContent = `${data.kode} — ${data.judul_karya}`;
             }
 
+            toggleJenisFields();
             showToast('Form invoice terisi dari data HAKI', 'success');
         } catch (err) {
             console.error(err);
@@ -381,9 +412,6 @@
         }
     }
 
-    // ========================================
-    // SUBMIT INVOICE
-    // ========================================
     document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitBtn');
@@ -392,13 +420,31 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
 
         try {
-            const produk = document.getElementById('produk').value.trim();
+            const jenis = document.getElementById('jenisLayanan').value;
+
+            let produk, jumlah, hargaSatuan, ongkir, ukuran, kertas, laminasi, halaman;
+            if (jenis === 'haki') {
+                const judul = document.getElementById('produkHaki').value.trim();
+                if (!judul) throw new Error('Judul Karya HAKI wajib diisi.');
+                produk = `Jasa Pengurusan HAKI — ${judul}`;
+                jumlah = parseInt(document.getElementById('jumlahHaki').value || '1', 10);
+                hargaSatuan = parseFloat(document.getElementById('hargaSatuanHaki').value || '0');
+                ongkir = parseFloat(document.getElementById('ongkirHaki').value || '0');
+                ukuran = null; kertas = null; laminasi = null; halaman = null;
+            } else {
+                produk = document.getElementById('produk').value.trim();
+                if (!produk) throw new Error('Keterangan / Judul Produk wajib diisi.');
+                jumlah = parseInt(document.getElementById('jumlah').value || '1', 10);
+                hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value || '0');
+                ongkir = parseFloat(document.getElementById('ongkir').value || '0');
+                ukuran = document.getElementById('ukuran').value.trim() || null;
+                kertas = document.getElementById('kertas').value.trim() || null;
+                laminasi = document.getElementById('laminasi').value.trim() || null;
+                halaman = document.getElementById('halaman').value ? parseInt(document.getElementById('halaman').value, 10) : null;
+            }
+
             const tanggal = document.getElementById('tanggalInvoice').value;
-            const jumlah = parseInt(document.getElementById('jumlah').value || '1', 10);
-            const hargaSatuan = parseFloat(document.getElementById('hargaSatuan').value || '0');
-            const ongkir = parseFloat(document.getElementById('ongkir').value || '0');
             const subtotal = jumlah * hargaSatuan;
-            const total = subtotal + ongkir;
 
             const baseKode = buildKodeInvoice(produk, tanggal);
             const kodeInvoice = await ensureUniqueKode(baseKode);
@@ -412,10 +458,10 @@
                 jasa_ekspedisi: document.getElementById('jasaEkspedisi').value.trim() || null,
                 deadline: document.getElementById('deadline').value || null,
                 produk: produk,
-                ukuran: document.getElementById('ukuran').value.trim() || null,
-                kertas: document.getElementById('kertas').value.trim() || null,
-                laminasi: document.getElementById('laminasi').value.trim() || null,
-                halaman: document.getElementById('halaman').value ? parseInt(document.getElementById('halaman').value, 10) : null,
+                ukuran: ukuran,
+                kertas: kertas,
+                laminasi: laminasi,
+                halaman: halaman,
                 jumlah: jumlah,
                 harga_satuan: hargaSatuan,
                 total: subtotal,
@@ -423,7 +469,7 @@
                 info_tambahan: document.getElementById('infoTambahan').value.trim() || null,
                 status: document.getElementById('status').value,
                 dp_nominal: parseFloat(document.getElementById('dpNominal').value || '0'),
-                jenis_layanan: document.getElementById('jenisLayanan').value || 'buku',
+                jenis_layanan: jenis,
                 haki_id: document.getElementById('hakiId').value || null
             };
 
@@ -432,10 +478,10 @@
 
             showToast(`Invoice ${kodeInvoice} tersimpan!`, 'success');
             document.getElementById('invoiceForm').reset();
-            document.getElementById('jenisLayanan').value = 'buku';
             document.getElementById('hakiId').value = '';
             document.getElementById('hakiInfoBox').classList.add('hidden');
             document.getElementById('tanggalInvoice').valueAsDate = new Date();
+            toggleJenisFields();
             await loadInvoices();
         } catch (err) {
             console.error(err);
@@ -446,9 +492,6 @@
         btn.innerHTML = original;
     });
 
-    // ========================================
-    // LOAD INVOICES
-    // ========================================
     async function loadInvoices() {
         const wrap = document.getElementById('invoiceList');
         try {
@@ -552,7 +595,6 @@
 
             const updateData = { status: newStatus };
 
-            // Jika HAKI dan status menjadi dp/lunas, dan belum ada kode_haki → buat pengajuan HAKI baru
             if (inv.jenis_layanan === 'haki' && (newStatus === 'dp' || newStatus === 'lunas') && !inv.kode_haki) {
                 const namaKlien = inv.nama_pelanggan || 'Klien HAKI';
                 const judulKarya = (inv.produk || '').replace(/^Jasa Pengurusan HAKI\s*—\s*/i, '').trim() || 'Karya Tanpa Judul';
@@ -623,9 +665,6 @@
         }
     };
 
-    // ========================================
-    // EVENT LISTENERS
-    // ========================================
     document.getElementById('sidebarToggle').addEventListener('click', () => {
         sidebar.classList.toggle('-translate-x-full');
         sidebarOverlay.classList.toggle('active');
@@ -646,13 +685,11 @@
     });
     document.getElementById('reloadBtn').addEventListener('click', loadInvoices);
 
-    // ========================================
-    // INIT
-    // ========================================
     (async () => {
         const ok = await checkAuth();
         if (!ok) return;
         document.getElementById('tanggalInvoice').valueAsDate = new Date();
+        toggleJenisFields();
         await prefillFromHaki();
         await loadInvoices();
     })();
