@@ -150,11 +150,14 @@
                     </div>
                     <div id="penciptaContainer" class="space-y-3"></div>
 
-                    <div class="mt-6">
-                        <button type="button" id="submitDataBtn" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3.5 rounded-xl transition text-sm">
-                            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Data &amp; Berkas
-                        </button>
-                    </div>
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+    <button type="button" id="saveDraftBtn" class="flex-1 bg-white border-2 border-sky-500 text-sky-600 hover:bg-sky-50 font-bold py-3.5 rounded-xl transition text-sm">
+        <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Draft
+    </button>
+    <button type="button" id="submitDataBtn" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-3.5 rounded-xl transition text-sm">
+        <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Data &amp; Berkas
+    </button>
+</div>
                 </div>
             </div>
 
@@ -369,8 +372,12 @@
             addPenciptaCard();
         }
 
-        if (d.berkas_karya_url) document.getElementById('berkasStatus').textContent = 'Berkas karya sudah diupload';
-        if (d.surat_pernyataan_url) document.getElementById('suratStatus').textContent = 'Surat pernyataan sudah diupload';
+                if (d.berkas_karya_url) {
+            document.getElementById('berkasStatus').innerHTML = `Berkas karya sudah diupload — <a href="${d.berkas_karya_url}" target="_blank" class="text-sky-600 font-bold hover:underline">Lihat</a>`;
+        }
+        if (d.surat_pernyataan_url) {
+            document.getElementById('suratStatus').innerHTML = `Surat pernyataan sudah diupload — <a href="${d.surat_pernyataan_url}" target="_blank" class="text-sky-600 font-bold hover:underline">Lihat</a>`;
+        }
     }
 
     // ========================================
@@ -388,6 +395,72 @@
     // ========================================
     // SUBMIT DATA & BERKAS
     // ========================================
+        function collectPenciptaDraft() {
+        const cards = document.querySelectorAll('#penciptaContainer .pencipta-card');
+        const list = [];
+        cards.forEach((card, idx) => {
+            list.push({
+                nama: card.querySelector('.pencipta-nama').value.trim(),
+                nik: card.querySelector('.pencipta-nik').value.trim(),
+                alamat: card.querySelector('.pencipta-alamat').value.trim(),
+                email: card.querySelector('.pencipta-email').value.trim(),
+                hp: card.querySelector('.pencipta-hp').value.trim(),
+                ktp_url: (Array.isArray(dataPengajuan.pencipta) && dataPengajuan.pencipta[idx] && dataPengajuan.pencipta[idx].ktp_url) ? dataPengajuan.pencipta[idx].ktp_url : null
+            });
+        });
+        return list;
+    }
+
+    document.getElementById('saveDraftBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('saveDraftBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+        try {
+            const pencipta = collectPenciptaDraft();
+
+            let berkasUrl = dataPengajuan.berkas_karya_url;
+            const berkasInput = document.getElementById('berkasKarya');
+            if (berkasInput.files[0]) {
+                berkasUrl = await uploadFile(berkasInput.files[0], 'karya');
+            }
+
+            let suratUrl = dataPengajuan.surat_pernyataan_url;
+            const suratInput = document.getElementById('suratPernyataan');
+            if (suratInput.files[0]) {
+                suratUrl = await uploadFile(suratInput.files[0], 'surat');
+            }
+
+            // Upload KTP jika ada file baru
+            const cards = document.querySelectorAll('#penciptaContainer .pencipta-card');
+            for (let i = 0; i < cards.length; i++) {
+                const ktpInput = cards[i].querySelector('.pencipta-ktp');
+                if (ktpInput.files[0]) {
+                    pencipta[i].ktp_url = await uploadFile(ktpInput.files[0], 'ktp');
+                }
+            }
+
+            const { error } = await supabaseClient.from('haki_submissions')
+                .update({
+                    pencipta: pencipta,
+                    berkas_karya_url: berkasUrl,
+                    surat_pernyataan_url: suratUrl,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', dataPengajuan.id);
+            if (error) throw error;
+
+            showToast('Draft berhasil disimpan. Anda bisa kembali melanjutkan kapan saja.', 'success');
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal simpan draft: ' + err.message, 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
     document.getElementById('submitDataBtn').addEventListener('click', async () => {
         const btn = document.getElementById('submitDataBtn');
         const original = btn.innerHTML;
