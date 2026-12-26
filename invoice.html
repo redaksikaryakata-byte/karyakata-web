@@ -261,14 +261,21 @@
             return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         }
 
-        function copyRek() {
+                function copyRek() {
             const text = document.getElementById('rekNumber').textContent.replace(/\s+/g, '');
-            navigator.clipboard.writeText(text).then(() => {
-                const btn = event.target;
+            const btn = event.target;
+
+            const done = () => {
                 const old = btn.textContent;
                 btn.textContent = 'Tersalin!';
                 setTimeout(() => btn.textContent = old, 1500);
-            }).catch(() => alert('Gagal menyalin. Salin manual: ' + text));
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+            } else {
+                fallbackCopy(text, done);
+            }
         }
 
         function downloadQris() {
@@ -309,14 +316,38 @@
                 img.src = img.src + (img.src.includes('?') ? '&t=' : '?t=') + Date.now();
             }
         }
-        function copyKodeHakiInvoice() {
-            const kode = document.getElementById('hakiKodeText').textContent;
-            navigator.clipboard.writeText(kode).then(() => {
-                const btn = event.target;
+                function copyKodeHakiInvoice() {
+            const kode = document.getElementById('hakiKodeText').textContent.trim();
+            const btn = event.target;
+
+            const done = () => {
                 const old = btn.textContent;
                 btn.textContent = 'Tersalin!';
                 setTimeout(() => btn.textContent = old, 1500);
-            }).catch(() => alert('Gagal menyalin. Salin manual: ' + kode));
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(kode).then(done).catch(() => fallbackCopy(kode, done));
+            } else {
+                fallbackCopy(kode, done);
+            }
+        }
+
+        function fallbackCopy(text, callback) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            try {
+                document.execCommand('copy');
+                if (callback) callback();
+            } catch (err) {
+                alert('Gagal menyalin. Salin manual: ' + text);
+            }
+            document.body.removeChild(ta);
         }
         function downloadInvoicePDF() {
             const sheet = document.getElementById('invoiceSheet');
