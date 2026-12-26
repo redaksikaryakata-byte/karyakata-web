@@ -217,6 +217,13 @@
             <a id="hakiNextLink" href="#" style="display:inline-flex; align-items:center; gap:8px; background:#F5A623; color:#422006; font-weight:800; font-size:13px; padding:12px 22px; border-radius:10px; text-decoration:none;">
                 <i class="fa-solid fa-stamp"></i> Lanjut Isi Data HAKI
             </a>
+                       <div id="hakiKodeBox" style="display:none; margin-top:10px; background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px 14px; text-align:center;">
+                <p style="font-size:11px; color:#0369a1; margin:0 0 4px;">Kode Akses HAKI Anda:</p>
+                <p style="font-size:16px; font-weight:800; color:#0c4a6e; margin:0 0 6px;" id="hakiKodeText">—</p>
+                <button type="button" onclick="copyKodeHakiInvoice()" style="background:#0B7BE8; color:#fff; border:none; padding:6px 14px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
+                    Salin Kode HAKI
+                </button>
+            </div>
             <p style="font-size:11px; color:#555; margin-top:6px;">Pembayaran sudah dikonfirmasi. Silakan lanjutkan pengisian data HAKI.</p>
         </div>
 
@@ -302,7 +309,15 @@
                 img.src = img.src + (img.src.includes('?') ? '&t=' : '?t=') + Date.now();
             }
         }
-
+        function copyKodeHakiInvoice() {
+            const kode = document.getElementById('hakiKodeText').textContent;
+            navigator.clipboard.writeText(kode).then(() => {
+                const btn = event.target;
+                const old = btn.textContent;
+                btn.textContent = 'Tersalin!';
+                setTimeout(() => btn.textContent = old, 1500);
+            }).catch(() => alert('Gagal menyalin. Salin manual: ' + kode));
+        }
         function downloadInvoicePDF() {
             const sheet = document.getElementById('invoiceSheet');
             if (!sheet) return;
@@ -429,6 +444,8 @@
                     const box = document.getElementById('hakiNextBox');
                     const link = document.getElementById('hakiNextLink');
                     link.href = `${window.location.origin}/haki-akses`;
+                                        document.getElementById('hakiKodeBox').style.display = 'block';
+                    document.getElementById('hakiKodeText').textContent = data.kode_haki;
                     box.style.display = 'block';
                 }
 
