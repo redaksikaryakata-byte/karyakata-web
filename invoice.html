@@ -13,7 +13,7 @@
         body { margin: 0; background: #eef2f6; padding: 24px; color: #111; }
         .invoice-sheet { width: 840px; max-width: 100%; margin: 0 auto; background: #fff; border: 2px solid #1f3864; padding: 26px 28px; }
         .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-        .brand img { height: 62px; display: block; margin-bottom: 8px; }
+        .brand img { height: 60px; display: block; margin-bottom: 8px; }
         .publisher-addr { font-size: 11px; line-height: 1.6; }
         .inv-block { text-align: right; min-width: 210px; }
         .inv-title { font-size: 34px; font-weight: 700; color: #8a94a6; letter-spacing: 1px; margin: 0 0 4px; }
@@ -401,7 +401,29 @@
                 document.getElementById('invoiceSheet').style.display = 'block';
                 document.getElementById('topBar').style.display = 'flex';
                 document.title = `Invoice ${data.kode_invoice} — Karyakata.id`;
-
+                // Jika HAKI, sembunyikan kolom khusus buku
+                if (data.jenis_layanan === 'haki') {
+                    document.querySelectorAll('.col-head, .col-body').forEach(el => {
+                        const txt = (el.textContent || '').toUpperCase();
+                        if (txt.includes('DIKIRIM KE') || txt.includes('DETAIL PENGIRIMAN') || txt.includes('JASA EKSPEDISI') || txt.includes('DEADLINE')) {
+                            el.closest('div').style.display = 'none';
+                        }
+                    });
+                    // Sembunyikan kolom tabel buku
+                    const table = document.querySelector('table.items');
+                    if (table) {
+                        table.querySelectorAll('th').forEach((th, idx) => {
+                            const t = th.textContent.toUpperCase();
+                            if (['UKURAN', 'KERTAS ISI', 'LAM', 'HLM'].includes(t)) {
+                                th.style.display = 'none';
+                                table.querySelectorAll(`tbody tr td:nth-child(${idx + 1})`).forEach(td => td.style.display = 'none');
+                            }
+                        });
+                    }
+                    // Sembunyikan ongkir
+                    const ongkirRow = document.getElementById('invOngkir')?.closest('.row');
+                    if (ongkirRow) ongkirRow.style.display = 'none';
+                }
                 // Tombol lanjut HAKI
                 if (data.jenis_layanan === 'haki' && data.kode_haki && (data.status === 'dp' || data.status === 'lunas')) {
                     const box = document.getElementById('hakiNextBox');
