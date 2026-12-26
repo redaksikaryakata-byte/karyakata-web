@@ -347,12 +347,16 @@
                             <div class="flex flex-col items-end gap-2">
                                 <div>${statusLabel(item.status)}</div>
                                 <div class="flex items-center gap-2 flex-wrap justify-end">
-                                    <button onclick="copyClientLink('${escapeHtml(item.kode)}')" class="btn btn-primary text-xs">
-                                        <i class="fa-solid fa-link"></i> Salin Link Klien
-                                    </button>
-                                    <button onclick="openDetail('${item.id}')" class="btn btn-outline text-xs">
-                                        <i class="fa-solid fa-eye"></i> Detail
-                                    </button>
+    <button onclick="copyClientLink('${escapeHtml(item.kode)}')" class="btn btn-primary text-xs">
+        <i class="fa-solid fa-link"></i> Salin Link Klien
+    </button>
+    <button onclick="openDetail('${item.id}')" class="btn btn-outline text-xs">
+        <i class="fa-solid fa-eye"></i> Detail
+    </button>
+    <button onclick="deleteHaki('${item.id}', '${escapeHtml(item.kode)}')" class="btn btn-outline text-xs">
+        <i class="fa-solid fa-trash text-red-500"></i> Hapus
+    </button>
+</div>
                                 </div>
                             </div>
                         </div>
@@ -394,7 +398,50 @@
             wrap.innerHTML = `<div class="text-center py-6 text-red-500 text-sm">Gagal memuat arsip: ${escapeHtml(err.message)}</div>`;
         }
     }
+    window.deleteHaki = async function(id, kode) {
+        if (!confirm(`Hapus pengajuan HAKI "${kode}"? Semua berkas terkait (KTP, karya, surat pernyataan, sertifikat) juga akan dihapus.`)) return;
 
+        try {
+            // Ambil data untuk tahu file apa saja yang perlu dihapus
+            const { data, error } = await supabaseClient
+                .from('haki_submissions')
+                .select('*')
+                .eq('id', id)
+                .single();
+            if (error) throw error;
+
+            const filesToRemove = [];
+            const extractPath = (url) => {
+                if (!url) return null;
+                const parts = url.split('/haki-files/');
+                return parts.length > 1 ? decodeURIComponent(parts[1]) : null;
+            };
+
+            if (data.berkas_karya_url) { const p = extractPath(data.berkas_karya_url); if (p) filesToRemove.push(p); }
+            if (data.surat_pernyataan_url) { const p = extractPath(data.surat_pernyataan_url); if (p) filesToRemove.push(p); }
+            if (data.sertifikat_url) { const p = extractPath(data.sertifikat_url); if (p) filesToRemove.push(p); }
+            if (Array.isArray(data.pencipta)) {
+                data.pencipta.forEach(p => {
+                    const ktpPath = extractPath(p.ktp_url);
+                    if (ktpPath) filesToRemove.push(ktpPath);
+                });
+            }
+
+            if (filesToRemove.length > 0) {
+                await supabaseClient.storage.from('haki-files').remove(filesToRemove);
+            }
+
+            const { error: delErr } = await supabaseClient.from('haki_submissions').delete().eq('id', id);
+            if (delErr) throw delErr;
+
+            showToast(`Pengajuan ${kode} dihapus`, 'success');
+            await loadHaki();
+            await loadArchive();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal hapus: ' + err.message, 'error');
+        }
+    };
     window.copyClientLink = function(kode) {
         const url = `${window.location.origin}/haki-pengajuan?kode=${encodeURIComponent(kode)}`;
         navigator.clipboard.writeText(url).then(() => showToast('Link klien tersalin!', 'success'))
