@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — HAKI — Karyakata.id</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            sky: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#4A9EF0', 500: '#0B7BE8', 600: '#0967C7', 700: '#0755A6', 800: '#064485', 900: '#053364' },
+            gold: { 100: '#FEF3E2', 200: '#FDE0B5', 300: '#FBC97D', 400: '#F8B84A', 500: '#F5A623', 600: '#D98B0E', 700: '#A86B0A' }
+        }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'sans-serif'] } } } }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #475569; transition: all .2s ease; text-decoration: none; }
+        .sidebar-link:hover { background: #EFF6FF; color: #0B7BE8; }
+        .sidebar-link.active { background: linear-gradient(135deg, #0B7BE8, #0967C7); color: white; box-shadow: 0 6px 16px rgba(11, 123, 232, 0.3); }
+        .sidebar-link i { width: 20px; text-align: center; font-size: 15px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s ease; border: none; text-decoration: none; white-space: nowrap; }
+        .btn-outline { background: white; color: #475569; border: 2px solid #E2E8F0; }
+        .btn-outline:hover { border-color: #0B7BE8; color: #0B7BE8; }
+        .btn-primary { background: #0B7BE8; color: white; }
+        .btn-primary:hover { background: #0967C7; }
+        #sidebarOverlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 40; }
+        #sidebarOverlay.active { display: block; }
+        .form-input { width: 100%; padding: 10px 14px; border: 2px solid #E2E8F0; border-radius: 10px; font-size: 13px; outline: none; transition: border .2s; }
+        .form-input:focus { border-color: #0B7BE8; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebarOverlay"></div>
+
+    <div class="flex min-h-screen">
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white border-r border-slate-200 z-50 -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+            <div class="p-5 border-b border-slate-100">
+                <a href="admin-dashboard.html" class="flex items-center gap-3 group">
+                    <img src="../assets/img/logo.png" alt="Karyakata" class="h-10 w-auto" onerror="this.style.display='none'" />
+                    <span class="font-display text-lg font-black leading-none"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
+                </a>
+                <div class="mt-3 flex items-center gap-2">
+                    <span class="inline-flex items-center gap-1 bg-gold-100 text-gold-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <i class="fa-solid fa-shield-halved text-[8px]"></i> ADMIN PANEL
+                    </span>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-2">MENU UTAMA</p>
+                <a href="admin-dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a>
+                <a href="admin-order.html" class="sidebar-link"><i class="fa-solid fa-receipt"></i> <span>Order</span></a>
+                <a href="admin-invoice.html" class="sidebar-link"><i class="fa-solid fa-file-invoice"></i> <span>Invoice</span></a>
+                <a href="admin-konfirmasi.html" class="sidebar-link"><i class="fa-solid fa-money-check-dollar"></i> <span>Konfirmasi & Akses</span></a>
+                <a href="admin-penjualan.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> <span>Input Penjualan</span></a>
+                <a href="admin-author.html" class="sidebar-link"><i class="fa-solid fa-users"></i> <span>Data Penulis</span></a>
+               <a href="admin-naskah.html" class="sidebar-link"><i class="fa-solid fa-file-lines"></i> <span>Naskah Masuk</span></a>
+<a href="admin-haki.html" class="sidebar-link"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
+                <a href="admin-haki.html" class="sidebar-link active"><i class="fa-solid fa-stamp"></i> <span>Layanan HAKI</span></a>
+                <a href="admin-pesan.html" class="sidebar-link"><i class="fa-solid fa-envelope"></i> <span>Pesan Kontak</span></a>
+                <a href="admin-subscriber.html" class="sidebar-link"><i class="fa-solid fa-envelope-open-text"></i> <span>Subscriber</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">KONTEN</p>
+                <a href="admin-buku.html" class="sidebar-link"><i class="fa-solid fa-book"></i> <span>Buku / Katalog</span></a>
+                <a href="admin-blog.html" class="sidebar-link"><i class="fa-solid fa-newspaper"></i> <span>Blog</span></a>
+                <a href="admin-mitra.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> <span>Mitra &amp; Komunitas</span></a>
+                <a href="admin-sertifikat.html" class="sidebar-link"><i class="fa-solid fa-certificate"></i> <span>Sertifikat Penulis</span></a>
+
+                <p class="text-[10px] font-bold text-slate-400 tracking-widest px-4 mb-2 mt-5">LAINNYA</p>
+                <a href="../index.html" target="_blank" class="sidebar-link"><i class="fa-solid fa-external-link-alt"></i> <span>Lihat Website</span></a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-2xl p-3">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate" id="userEmail">admin@...</p>
+                            <p class="text-[10px] text-slate-500">Administrator</p>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="w-full btn btn-outline text-xs justify-center">
+                        <i class="fa-solid fa-right-from-bracket text-[10px]"></i> <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 min-w-0">
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-lg border-b border-slate-200">
+                <div class="flex items-center justify-between px-4 md:px-6 h-16">
+                    <div class="flex items-center gap-3">
+                        <button id="sidebarToggle" class="lg:hidden w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-bars"></i></button>
+                        <div>
+                            <h1 class="font-display text-lg md:text-xl font-black text-slate-800">Layanan HAKI</h1>
+                            <p class="text-[11px] text-slate-500 hidden md:block">Kelola pengajuan HAKI klien</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="refreshBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Refresh</span></button>
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-500 to-sky-700 text-white flex items-center justify-center font-black text-sm">A</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-4 md:p-6 space-y-6">
+
+                <!-- FORM BUAT PENGAJUAN -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 flex items-center justify-center text-sky-600"><i class="fa-solid fa-plus"></i></div>
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Buat Pengajuan HAKI Baru</h2>
+                            <p class="text-[11px] text-slate-500">Isi nama klien dan judul karya. Link pengisian dibuat otomatis.</p>
+                        </div>
+                    </div>
+
+                    <form id="hakiForm" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Klien <span class="text-red-500">*</span></label>
+                                <input type="text" id="namaKlien" class="form-input" required placeholder="Contoh: La Ode Rely" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Karya <span class="text-red-500">*</span></label>
+                                <input type="text" id="judulKarya" class="form-input" required placeholder="Contoh: Pembelajaran Edukatif Madrasah" />
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <button type="submit" id="submitHakiBtn" class="btn btn-primary px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-plus"></i> Buat Pengajuan
+                            </button>
+                            <button type="reset" class="btn btn-outline px-6 py-2.5 text-sm">
+                                <i class="fa-solid fa-eraser"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- DAFTAR PENGAJUAN -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-display font-black text-slate-800">Daftar Pengajuan HAKI</h2>
+                            <p class="text-[11px] text-slate-500">Semua pengajuan yang sudah dibuat.</p>
+                        </div>
+                        <button id="reloadBtn" class="btn btn-outline text-xs"><i class="fa-solid fa-rotate"></i> Reload</button>
+                    </div>
+                    <div id="hakiList" class="space-y-3">
+                        <div class="skeleton h-20 w-full"></div>
+                        <div class="skeleton h-20 w-full"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DETAIL -->
+    <div id="detailModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="max-w-3xl mx-auto bg-white rounded-2xl p-4 md:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-black text-slate-800" id="detailTitle">Detail Pengajuan</h3>
+                <button id="closeDetailBtn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="detailContent" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/supabase-client.js"></script>
+
+    <script>
+    let currentUser = null;
+    let currentDetail = null;
+    const userEmail = document.getElementById('userEmail');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const toastWrap = document.getElementById('toastWrap');
+
+    function showToast(message, type = 'info') {
+        const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500', warning: 'bg-gold-500' };
+        const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+        const toast = document.createElement('div');
+        toast.className = `${colors[type]} text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold max-w-sm`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span class="flex-1">${message}</span>`;
+        toastWrap.appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function statusLabel(s) {
+        const map = {
+            menunggu_berkas: { text: 'Menunggu Berkas', cls: 'bg-yellow-100 text-yellow-700' },
+            berkas_lengkap: { text: 'Berkas Lengkap', cls: 'bg-sky-100 text-sky-700' },
+            diproses: { text: 'Diproses', cls: 'bg-indigo-100 text-indigo-700' },
+            revisi: { text: 'Revisi', cls: 'bg-orange-100 text-orange-700' },
+            selesai: { text: 'Selesai', cls: 'bg-green-100 text-green-700' }
+        };
+        const m = map[s] || map.menunggu_berkas;
+        return `<span class="text-[10px] font-bold ${m.cls} px-2 py-1 rounded-full">${m.text}</span>`;
+    }
+
+    async function checkAuth() {
+        try {
+            const user = await getCurrentUser();
+            if (!user) { window.location.href = 'admin-login.html'; return false; }
+            currentUser = user;
+            userEmail.textContent = user.email;
+            return true;
+        } catch (err) {
+            window.location.href = 'admin-login.html';
+            return false;
+        }
+    }
+
+    function initialsFromName(nama) {
+        const words = String(nama || '').trim().toUpperCase().split(/\s+/).filter(Boolean);
+        if (words.length === 0) return 'XX';
+        if (words.length === 1) return words[0].slice(0, 2);
+        return words[0][0] + words[words.length - 1][0];
+    }
+
+    function initialsFromTitle(title) {
+        const stop = new Set(['PAKET', 'BUKU', 'ANTOLOGI', 'CERITA', 'DAN', 'DI', 'KE', 'YANG', 'UNTUK', 'DENGAN', 'SEBELUM', 'SESUDAH', 'THE', 'OF', 'A', 'AN']);
+        const words = String(title || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const filtered = words.filter(w => !stop.has(w));
+        const use = filtered.length >= 1 ? filtered : words;
+        return use.slice(0, 3).map(w => w[0]).join('') || 'KRY';
+    }
+
+    function buildKodeHaki(nama, judul, dateObj) {
+        const initName = initialsFromName(nama);
+        const initTitle = initialsFromTitle(judul);
+        const d = dateObj || new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yy = String(d.getFullYear()).slice(-2);
+        return `HAKI-${initName}-${dd}${mm}${yy}-${initTitle}`;
+    }
+
+    async function ensureUniqueKode(base) {
+        let kode = base, n = 1;
+        while (true) {
+            const { data, error } = await supabaseClient
+                .from('haki_submissions')
+                .select('id')
+                .eq('kode', kode)
+                .maybeSingle();
+            if (error) throw error;
+            if (!data) return kode;
+            n++;
+            kode = `${base}-${n}`;
+        }
+    }
+
+    document.getElementById('hakiForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitHakiBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+
+        try {
+            const nama = document.getElementById('namaKlien').value.trim();
+            const judul = document.getElementById('judulKarya').value.trim();
+            const baseKode = buildKodeHaki(nama, judul);
+            const kode = await ensureUniqueKode(baseKode);
+
+            const { error } = await supabaseClient.from('haki_submissions').insert([{
+                kode: kode,
+                nama_klien: nama,
+                judul_karya: judul,
+                status: 'menunggu_berkas',
+                pencipta: []
+            }]);
+            if (error) throw error;
+
+            showToast(`Pengajuan ${kode} dibuat!`, 'success');
+            document.getElementById('hakiForm').reset();
+            await loadHaki();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
+
+    async function loadHaki() {
+        const wrap = document.getElementById('hakiList');
+        try {
+            const { data, error } = await supabaseClient
+                .from('haki_submissions')
+                .select('*')
+                .order('created_at', { ascending: false });
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                wrap.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Belum ada pengajuan HAKI.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = data.map(item => {
+                const expired = item.expires_at && new Date(item.expires_at) < new Date();
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="font-display font-black text-slate-800">${escapeHtml(item.kode)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.nama_klien || '-')} · ${escapeHtml(item.judul_karya)}</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Dibuat: ${new Date(item.created_at).toLocaleString('id-ID')}</p>
+                                ${item.expires_at ? `<p class="text-[10px] ${expired ? 'text-red-500 font-bold' : 'text-slate-400'}">Kedaluwarsa: ${new Date(item.expires_at).toLocaleString('id-ID')}</p>` : ''}
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <div>${statusLabel(item.status)}</div>
+                                <div class="flex items-center gap-2 flex-wrap justify-end">
+                                    <button onclick="copyClientLink('${escapeHtml(item.kode)}')" class="btn btn-primary text-xs">
+                                        <i class="fa-solid fa-link"></i> Salin Link Klien
+                                    </button>
+                                    <button onclick="openDetail('${item.id}')" class="btn btn-outline text-xs">
+                                        <i class="fa-solid fa-eye"></i> Detail
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error(err);
+            wrap.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat: ${escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    window.copyClientLink = function(kode) {
+        const url = `${window.location.origin}/haki-pengajuan.html?kode=${encodeURIComponent(kode)}`;
+        navigator.clipboard.writeText(url).then(() => showToast('Link klien tersalin!', 'success'))
+            .catch(() => prompt('Salin link ini:', url));
+    };
+
+    window.openDetail = async function(id) {
+        try {
+            const { data, error } = await supabaseClient.from('haki_submissions').select('*').eq('id', id).single();
+            if (error) throw error;
+            currentDetail = data;
+
+            document.getElementById('detailTitle').textContent = data.kode;
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+
+            const pencipta = Array.isArray(data.pencipta) ? data.pencipta : [];
+            const penciptaHtml = pencipta.map((p, i) => `
+                <div class="border border-slate-200 rounded-xl p-3">
+                    <p class="font-bold text-slate-800 text-xs mb-1">Pencipta ${i + 1}</p>
+                    <p class="text-xs"><b>Nama:</b> ${escapeHtml(p.nama || '-')}</p>
+                    <p class="text-xs"><b>NIK:</b> ${escapeHtml(p.nik || '-')}</p>
+                    <p class="text-xs"><b>Alamat:</b> ${escapeHtml(p.alamat || '-')}</p>
+                    <p class="text-xs"><b>Email:</b> ${escapeHtml(p.email || '-')} · <b>HP:</b> ${escapeHtml(p.hp || '-')}</p>
+                    ${p.ktp_url ? `<a href="${p.ktp_url}" target="_blank" class="inline-block mt-2 text-xs text-sky-600 font-bold hover:underline"><i class="fa-solid fa-id-card mr-1"></i>Lihat KTP</a>` : '<p class="text-xs text-red-500 mt-1">KTP belum diupload</p>'}
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div><p class="text-[10px] font-bold text-slate-500">STATUS</p>${statusLabel(data.status)}</div>
+                    <div><p class="text-[10px] font-bold text-slate-500">JUDUL KARYA</p><p class="font-bold text-slate-800">${escapeHtml(data.judul_karya)}</p></div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-1">BERKAS KARYA</p>
+                    ${data.berkas_karya_url ? `<a href="${data.berkas_karya_url}" target="_blank" class="btn btn-outline text-xs"><i class="fa-solid fa-file-arrow-down"></i> Unduh Berkas Karya</a>` : '<p class="text-xs text-slate-400">Belum diupload</p>'}
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-1">SURAT PERNYATAAN</p>
+                    ${data.surat_pernyataan_url ? `<a href="${data.surat_pernyataan_url}" target="_blank" class="btn btn-outline text-xs"><i class="fa-solid fa-file-arrow-down"></i> Unduh Surat Pernyataan</a>` : '<p class="text-xs text-slate-400">Belum diupload</p>'}
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-1">DAFTAR PENCIPTA &amp; KTP</p>
+                    ${penciptaHtml || '<p class="text-xs text-slate-400">Belum diisi klien</p>'}
+                    ${pencipta.filter(p => p.ktp_url).length > 1 ? `<button onclick="downloadKtpPdf()" class="btn btn-primary text-xs mt-2"><i class="fa-solid fa-file-pdf"></i> Unduh Semua KTP (1 PDF)</button>` : ''}
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-1">UBAH STATUS</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setStatus('berkas_lengkap')" class="btn btn-outline text-xs">Berkas Lengkap</button>
+                        <button onclick="setStatus('diproses')" class="btn btn-outline text-xs">Diproses</button>
+                        <button onclick="setStatus('revisi')" class="btn btn-outline text-xs">Revisi</button>
+                        <button onclick="setStatus('selesai')" class="btn btn-outline text-xs">Selesai</button>
+                    </div>
+                    <div id="revisiNoteWrap" class="mt-2 hidden">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Catatan Revisi</label>
+                        <textarea id="revisiNote" class="form-input" rows="2"></textarea>
+                        <button onclick="saveRevisiNote()" class="btn btn-primary text-xs mt-1">Simpan Revisi</button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 mb-1">SERTIFIKAT HAKI (jika selesai)</p>
+                    ${data.sertifikat_url
+                        ? `<a href="${data.sertifikat_url}" target="_blank" class="btn btn-outline text-xs"><i class="fa-solid fa-file-arrow-down"></i> Lihat Sertifikat</a>`
+                        : `<input type="file" id="sertifikatFile" accept="application/pdf,image/*" class="form-input text-xs" />
+                           <button onclick="uploadSertifikat()" class="btn btn-primary text-xs mt-2"><i class="fa-solid fa-upload"></i> Upload Sertifikat</button>`}
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal buka detail: ' + err.message, 'error');
+        }
+    };
+
+    window.setStatus = async function(newStatus) {
+        if (!currentDetail) return;
+        try {
+            const updateData = { status: newStatus, updated_at: new Date().toISOString() };
+            if (newStatus === 'revisi') {
+                document.getElementById('revisiNoteWrap').classList.remove('hidden');
+                return;
+            }
+            const { error } = await supabaseClient.from('haki_submissions').update(updateData).eq('id', currentDetail.id);
+            if (error) throw error;
+            currentDetail.status = newStatus;
+            showToast('Status diubah ke ' + newStatus, 'success');
+            await loadHaki();
+            await openDetail(currentDetail.id);
+        } catch (err) {
+            showToast('Gagal ubah status: ' + err.message, 'error');
+        }
+    };
+
+    window.saveRevisiNote = async function() {
+        if (!currentDetail) return;
+        const note = document.getElementById('revisiNote').value.trim();
+        if (!note) { showToast('Tulis catatan revisi dulu', 'warning'); return; }
+        try {
+            const { error } = await supabaseClient.from('haki_submissions')
+                .update({ status: 'revisi', catatan_revisi: note, updated_at: new Date().toISOString() })
+                .eq('id', currentDetail.id);
+            if (error) throw error;
+            showToast('Catatan revisi disimpan', 'success');
+            await loadHaki();
+            await openDetail(currentDetail.id);
+        } catch (err) {
+            showToast('Gagal simpan revisi: ' + err.message, 'error');
+        }
+    };
+
+    window.uploadSertifikat = async function() {
+        if (!currentDetail) return;
+        const input = document.getElementById('sertifikatFile');
+        if (!input || !input.files[0]) { showToast('Pilih file sertifikat dulu', 'warning'); return; }
+        const file = input.files[0];
+        const ext = file.name.split('.').pop().toLowerCase();
+        const filename = `sertifikat-${currentDetail.kode}-${Date.now()}.${ext}`;
+
+        try {
+            const { error: upErr } = await supabaseClient.storage
+                .from('haki-files')
+                .upload(filename, file, { upsert: true });
+            if (upErr) throw upErr;
+
+            const { data: pub } = supabaseClient.storage.from('haki-files').getPublicUrl(filename);
+            const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+            const { error } = await supabaseClient.from('haki_submissions')
+                .update({
+                    sertifikat_url: pub.publicUrl,
+                    status: 'selesai',
+                    expires_at: expiresAt,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', currentDetail.id);
+            if (error) throw error;
+
+            showToast('Sertifikat diupload, status Selesai!', 'success');
+            await loadHaki();
+            await openDetail(currentDetail.id);
+        } catch (err) {
+            showToast('Gagal upload sertifikat: ' + err.message, 'error');
+        }
+    };
+
+    window.downloadKtpPdf = async function() {
+        if (!currentDetail) return;
+        const pencipta = Array.isArray(currentDetail.pencipta) ? currentDetail.pencipta : [];
+        const ktpList = pencipta.filter(p => p.ktp_url).map(p => p.ktp_url);
+        if (ktpList.length === 0) { showToast('Tidak ada KTP untuk diunduh', 'warning'); return; }
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            for (let i = 0; i < ktpList.length; i++) {
+                if (i > 0) pdf.addPage();
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.src = ktpList[i];
+                await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+                const pageW = 210, pageH = 297;
+                const ratio = Math.min((pageW - 20) / img.width, (pageH - 20) / img.height);
+                const w = img.width * ratio, h = img.height * ratio;
+                pdf.addImage(img, 'JPEG', (pageW - w) / 2, (pageH - h) / 2, w, h);
+            }
+            pdf.save(`KTP-${currentDetail.kode}.pdf`);
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal membuat PDF KTP: ' + err.message, 'error');
+        }
+    };
+
+    document.getElementById('closeDetailBtn').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.add('hidden');
+    });
+
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        sidebarOverlay.classList.toggle('active');
+    });
+    sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        sidebarOverlay.classList.remove('active');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        if (confirm('Logout dari admin panel?')) {
+            await adminSignOut();
+            window.location.href = 'admin-login.html';
+        }
+    });
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+        await loadHaki();
+        showToast('Data di-refresh', 'success');
+    });
+    document.getElementById('reloadBtn').addEventListener('click', loadHaki);
+
+    (async () => {
+        const ok = await checkAuth();
+        if (!ok) return;
+        await loadHaki();
+    })();
+    </script>
+</body>
+</html>

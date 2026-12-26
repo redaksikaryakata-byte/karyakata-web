@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengajuan HAKI — Karyakata.id</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            sky: { 50: '#EFF6FF', 100: '#DBEAFE', 200: '#BFDBFE', 300: '#93C5FD', 400: '#4A9EF0', 500: '#0B7BE8', 600: '#0967C7', 700: '#0755A6', 800: '#064485', 900: '#053364' },
+            gold: { 100: '#FEF3E2', 200: '#FDE0B5', 300: '#FBC97D', 400: '#F8B84A', 500: '#F5A623', 600: '#D98B0E', 700: '#A86B0A' }
+        }, fontFamily: { sans: ['Inter', 'sans-serif'], display: ['"Plus Jakarta Sans"', 'sans-serif'] } } } }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; }
+        .form-input { width: 100%; padding: 11px 14px; border: 2px solid #E2E8F0; border-radius: 10px; font-size: 13px; outline: none; transition: border .2s; }
+        .form-input:focus { border-color: #0B7BE8; }
+        .pencipta-card { background: #fff; border: 2px solid #E2E8F0; border-radius: 16px; padding: 16px; }
+        .step-circle { width: 36px; height: 36px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+        .step-done { background: #10B981; color: #fff; }
+        .step-active { background: #0B7BE8; color: #fff; }
+        .step-wait { background: #E2E8F0; color: #64748B; }
+        .step-line { flex: 1; height: 3px; background: #E2E8F0; }
+        .step-line.done { background: #10B981; }
+        .star-rating { display: flex; gap: 6px; font-size: 28px; color: #CBD5E1; cursor: pointer; justify-content: center; }
+        .star-rating .active { color: #F5A623; }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+
+    <div class="max-w-3xl mx-auto">
+
+        <!-- HEADER -->
+        <div class="flex items-center justify-between mb-6">
+            <a href="index.html" class="flex items-center gap-2">
+                <img src="assets/img/logo.png" alt="Karyakata.id" class="h-10" onerror="this.style.display='none'" />
+                <span class="font-display text-xl font-black"><span class="text-sky-500">Karyakata</span><span class="text-gold-500">.id</span></span>
+            </a>
+            <span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-3 py-1.5 rounded-full">LAYANAN HAKI</span>
+        </div>
+
+        <!-- LOADING -->
+        <div id="loadingState" class="text-center py-20">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-sky-500"></i>
+            <p class="text-slate-500 text-sm mt-3">Memuat data pengajuan...</p>
+        </div>
+
+        <!-- ERROR -->
+        <div id="errorState" class="hidden text-center py-20 bg-white rounded-3xl border border-slate-200">
+            <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4 text-red-500 text-2xl">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h2 class="font-display text-xl font-black text-slate-800 mb-2">Pengajuan Tidak Ditemukan</h2>
+            <p class="text-slate-500 text-sm" id="errorMessage">Kode pengajuan tidak valid atau sudah kedaluwarsa.</p>
+        </div>
+
+        <!-- MAIN -->
+        <div id="mainContent" class="hidden space-y-6">
+
+            <!-- INFO KODE & KEDALUWARSA -->
+            <div class="bg-gradient-to-br from-sky-500 to-sky-700 rounded-3xl p-6 text-white">
+                <p class="text-xs font-bold text-sky-100 tracking-wide mb-1">KODE PENGAJUAN</p>
+                <p class="font-display text-2xl font-black" id="kodeDisplay">—</p>
+                <p class="text-sm text-sky-50 mt-3" id="judulDisplay">—</p>
+
+                <div class="mt-4 bg-white/10 backdrop-blur rounded-xl p-3 text-xs text-sky-50 leading-relaxed">
+                    <i class="fa-solid fa-clock mr-1"></i>
+                    Proses pengajuan <b>1–7 hari kerja</b> (termasuk menunggu persetujuan), tergantung kelengkapan berkas yang Anda berikan.
+                </div>
+
+                <div id="expiryNote" class="hidden mt-3 bg-red-500/30 border border-white/30 rounded-xl p-3 text-xs leading-relaxed">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                    <span id="expiryText"></span>
+                </div>
+            </div>
+
+            <!-- TIMELINE STATUS -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-5">
+                <h3 class="font-display font-black text-slate-800 text-sm mb-4">Progres Pengajuan</h3>
+                <div class="flex items-center">
+                    <div class="step-circle step-done" id="step1">1</div>
+                    <div class="step-line done" id="line1"></div>
+                    <div class="step-circle step-wait" id="step2">2</div>
+                    <div class="step-line" id="line2"></div>
+                    <div class="step-circle step-wait" id="step3">3</div>
+                    <div class="step-line" id="line3"></div>
+                    <div class="step-circle step-wait" id="step4">4</div>
+                </div>
+                <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-500 text-center">
+                    <span class="w-16">Berkas</span>
+                    <span class="w-16">Diproses</span>
+                    <span class="w-16">Revisi/Selesai</span>
+                    <span class="w-16">Terbit</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-4 text-center" id="statusText">—</p>
+            </div>
+
+            <!-- REVISI ALERT -->
+            <div id="revisiBox" class="hidden bg-orange-50 border-2 border-orange-200 rounded-3xl p-5">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 flex-shrink-0">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-display font-black text-orange-800 mb-1">Perlu Revisi</h4>
+                        <p class="text-sm text-orange-700 leading-relaxed" id="revisiText"></p>
+                        <p class="text-xs text-orange-600 mt-2">Silakan perbaiki berkas sesuai catatan, lalu kirim ulang.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORM DATA (tampil jika belum selesai) -->
+            <div id="formSection" class="space-y-4">
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6">
+                    <h3 class="font-display font-black text-slate-800 mb-1">Lengkapi Data Karya &amp; Pencipta</h3>
+                    <p class="text-xs text-slate-500 mb-4">Semua data wajib diisi. Jika pencipta lebih dari 1, klik "Tambah Pencipta".</p>
+
+                    <!-- BERKAS KARYA -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Berkas Karya (PDF/ZIP/JPG/DOCX) <span class="text-red-500">*</span></label>
+                        <input type="file" id="berkasKarya" accept=".pdf,.zip,.jpg,.jpeg,.png,.doc,.docx" class="form-input" />
+                        <p class="text-[10px] text-slate-400 mt-1" id="berkasStatus">Belum diupload</p>
+                    </div>
+
+                    <!-- SURAT PERNYATAAN -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Surat Pernyataan (sudah ditandatangani &amp; materai) <span class="text-red-500">*</span></label>
+                        <a href="assets/docs/surat-pernyataan-haki.docx" download class="inline-flex items-center gap-2 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs px-4 py-2 rounded-xl mb-2 transition">
+                            <i class="fa-solid fa-download"></i> Unduh Template Surat Pernyataan
+                        </a>
+                        <input type="file" id="suratPernyataan" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="form-input" />
+                        <p class="text-[10px] text-slate-400 mt-1" id="suratStatus">Belum diupload</p>
+                    </div>
+
+                    <hr class="border-slate-100 my-4" />
+
+                    <!-- PENCIPTA -->
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-display font-black text-slate-800 text-sm">Daftar Pencipta</h4>
+                        <button type="button" id="addPenciptaBtn" class="inline-flex items-center gap-1.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs px-4 py-2 rounded-xl transition">
+                            <i class="fa-solid fa-plus"></i> Tambah Pencipta
+                        </button>
+                    </div>
+                    <div id="penciptaContainer" class="space-y-3"></div>
+
+                    <div class="mt-6">
+                        <button type="button" id="submitDataBtn" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3.5 rounded-xl transition text-sm">
+                            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Data &amp; Berkas
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SELESAI: SERTIFIKAT & TESTIMONI -->
+            <div id="selesaiSection" class="hidden space-y-4">
+                <div class="bg-green-50 border-2 border-green-200 rounded-3xl p-6 text-center">
+                    <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3 text-green-600 text-2xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3 class="font-display text-xl font-black text-green-800 mb-1">Pengajuan Selesai</h3>
+                    <p class="text-sm text-green-700">Sertifikat HAKI Anda sudah terbit. Silakan isi ulasan terlebih dahulu untuk mengunduh sertifikat.</p>
+                </div>
+
+                <!-- TESTIMONI -->
+                <div id="testimoniBox" class="bg-white rounded-3xl border border-slate-200 p-5 md:p-6">
+                    <h4 class="font-display font-black text-slate-800 mb-1">Ulasan Anda</h4>
+                    <p class="text-xs text-slate-500 mb-3">Ulasan akan tampil di halaman publik Karyakata.id sebagai syarat unduh sertifikat.</p>
+
+                    <div class="star-rating mb-3" id="starRating">
+                        <i class="fa-solid fa-star" data-value="1"></i>
+                        <i class="fa-solid fa-star" data-value="2"></i>
+                        <i class="fa-solid fa-star" data-value="3"></i>
+                        <i class="fa-solid fa-star" data-value="4"></i>
+                        <i class="fa-solid fa-star" data-value="5"></i>
+                    </div>
+                    <input type="hidden" id="ratingValue" value="5" />
+
+                    <div class="grid md:grid-cols-2 gap-3 mb-3">
+                        <input type="text" id="testiNama" class="form-input" placeholder="Nama Anda / Nama Pena" />
+                        <input type="text" id="testiProfesi" class="form-input" placeholder="Profesi (opsional)" />
+                    </div>
+                    <textarea id="testiIsi" class="form-input" rows="3" placeholder="Ceritakan pengalaman Anda menggunakan layanan Karyakata..."></textarea>
+
+                    <button type="button" id="submitTestiBtn" class="w-full bg-gold-500 hover:bg-gold-600 text-white font-bold py-3 rounded-xl mt-3 transition text-sm">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Ulasan
+                    </button>
+                </div>
+
+                <!-- SERTIFIKAT -->
+                <div id="sertifikatBox" class="hidden bg-white rounded-3xl border-2 border-sky-200 p-6 text-center">
+                    <div class="w-16 h-16 rounded-full bg-sky-100 flex items-center justify-center mx-auto mb-3 text-sky-600 text-2xl">
+                        <i class="fa-solid fa-file-certificate"></i>
+                    </div>
+                    <h4 class="font-display font-black text-slate-800 mb-2">Sertifikat HAKI Siap Diunduh</h4>
+                    <p class="text-xs text-slate-500 mb-4">Terima kasih atas ulasan Anda. Silakan unduh sertifikat di bawah ini.</p>
+                    <a id="downloadSertifikatLink" href="#" target="_blank" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3 rounded-xl transition text-sm">
+                        <i class="fa-solid fa-download"></i> Unduh Sertifikat
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <p class="text-center text-[10px] text-slate-400 mt-8">© <span id="year"></span> Karyakata.id — Layanan HAKI</p>
+    </div>
+
+    <div id="toastWrap" class="fixed top-4 right-4 z-[200] space-y-2"></div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/supabase-client.js"></script>
+
+    <script>
+    let dataPengajuan = null;
+    let penciptaList = [];
+    let penciptaCount = 0;
+    const toastWrap = document.getElementById('toastWrap');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function showToast(message, type = 'info') {
+        const colors = { success: 'bg-green-500', error: 'bg-red-500', info: 'bg-sky-500', warning: 'bg-gold-500' };
+        const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+        const toast = document.createElement('div');
+        toast.className = `${colors[type]} text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-bold max-w-sm`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span class="flex-1">${message}</span>`;
+        toastWrap.appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function addPenciptaCard(p = {}) {
+        penciptaCount++;
+        const id = penciptaCount;
+        const container = document.getElementById('penciptaContainer');
+        const card = document.createElement('div');
+        card.className = 'pencipta-card';
+        card.dataset.id = id;
+        card.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+                <p class="font-bold text-slate-800 text-xs">Pencipta ${id}</p>
+                ${id > 1 ? '<button type="button" class="remove-pencipta-btn text-red-500 text-xs font-bold"><i class="fa-solid fa-trash"></i> Hapus</button>' : ''}
+            </div>
+            <div class="grid md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Nama Lengkap *</label>
+                    <input type="text" class="form-input pencipta-nama" value="${escapeHtml(p.nama || '')}" required />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">NIK *</label>
+                    <input type="text" class="form-input pencipta-nik" value="${escapeHtml(p.nik || '')}" required />
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Alamat *</label>
+                    <input type="text" class="form-input pencipta-alamat" value="${escapeHtml(p.alamat || '')}" required />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Email</label>
+                    <input type="email" class="form-input pencipta-email" value="${escapeHtml(p.email || '')}" />
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">No. HP</label>
+                    <input type="text" class="form-input pencipta-hp" value="${escapeHtml(p.hp || '')}" />
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Scan KTP *</label>
+                    <input type="file" class="form-input pencipta-ktp" accept="image/*,application/pdf" />
+                    <p class="text-[10px] text-slate-400 mt-1 pencipta-ktp-status">${p.ktp_url ? 'KTP sudah diupload' : 'Belum diupload'}</p>
+                </div>
+            </div>
+        `;
+        const rm = card.querySelector('.remove-pencipta-btn');
+        if (rm) rm.addEventListener('click', () => card.remove());
+        container.appendChild(card);
+    }
+
+    document.getElementById('addPenciptaBtn').addEventListener('click', () => addPenciptaCard());
+
+    // ========================================
+    // RENDER TIMELINE
+    // ========================================
+    function renderTimeline(status) {
+        const steps = ['step1', 'step2', 'step3', 'step4'];
+        const lines = ['line1', 'line2', 'line3'];
+        steps.forEach(s => document.getElementById(s).className = 'step-circle step-wait');
+        lines.forEach(l => document.getElementById(l).className = 'step-line');
+
+        const statusTextMap = {
+            menunggu_berkas: 'Menunggu kelengkapan berkas dari Anda.',
+            berkas_lengkap: 'Berkas sudah lengkap. Menunggu diproses admin.',
+            diproses: 'Pengajuan sedang diproses (1–7 hari kerja).',
+            revisi: 'Ada berkas yang perlu direvisi. Silakan lihat catatan revisi.',
+            selesai: 'Pengajuan selesai. Sertifikat HAKI sudah terbit.'
+        };
+        document.getElementById('statusText').textContent = statusTextMap[status] || '—';
+
+        const setDone = (idx) => {
+            for (let i = 0; i < idx; i++) {
+                document.getElementById(steps[i]).className = 'step-circle step-done';
+                if (i < idx - 1) document.getElementById(lines[i]).className = 'step-line done';
+            }
+            if (idx < 4) document.getElementById(steps[idx]).className = 'step-circle step-active';
+        };
+
+        if (status === 'menunggu_berkas') setDone(0);
+        else if (status === 'berkas_lengkap') setDone(1);
+        else if (status === 'diproses') setDone(2);
+        else if (status === 'revisi') setDone(2);
+        else if (status === 'selesai') setDone(4);
+    }
+
+    // ========================================
+    // RENDER HALAMAN
+    // ========================================
+    function renderPage() {
+        const d = dataPengajuan;
+
+        document.getElementById('kodeDisplay').textContent = d.kode;
+        document.getElementById('judulDisplay').textContent = d.judul_karya;
+
+        renderTimeline(d.status);
+
+        // Expiry note
+        if (d.expires_at) {
+            document.getElementById('expiryNote').classList.remove('hidden');
+            const exp = new Date(d.expires_at);
+            document.getElementById('expiryText').textContent =
+                `Semua berkas dan sertifikat hanya tersimpan hingga ${exp.toLocaleString('id-ID')}. Setelah itu dihapus otomatis. Pastikan Anda sudah mengunduh sertifikat sebelum kedaluwarsa.`;
+        }
+
+        // Revisi
+        if (d.status === 'revisi' && d.catatan_revisi) {
+            document.getElementById('revisiBox').classList.remove('hidden');
+            document.getElementById('revisiText').textContent = d.catatan_revisi;
+        }
+
+        // Form section vs selesai
+        const isSelesai = d.status === 'selesai';
+        document.getElementById('formSection').classList.toggle('hidden', isSelesai);
+        document.getElementById('selesaiSection').classList.toggle('hidden', !isSelesai);
+
+        if (isSelesai) {
+            document.getElementById('sertifikatBox').classList.toggle('hidden', !d.testimoni_submitted);
+            if (d.testimoni_submitted && d.sertifikat_url) {
+                document.getElementById('downloadSertifikatLink').href = d.sertifikat_url;
+            }
+            if (d.testimoni_submitted) {
+                document.getElementById('testimoniBox').classList.add('hidden');
+            }
+        }
+
+        // Isi data pencipta yang sudah ada
+        if (Array.isArray(d.pencipta) && d.pencipta.length > 0) {
+            penciptaList = d.pencipta;
+            penciptaCount = 0;
+            document.getElementById('penciptaContainer').innerHTML = '';
+            d.pencipta.forEach(p => addPenciptaCard(p));
+        } else {
+            addPenciptaCard();
+        }
+
+        if (d.berkas_karya_url) document.getElementById('berkasStatus').textContent = 'Berkas karya sudah diupload';
+        if (d.surat_pernyataan_url) document.getElementById('suratStatus').textContent = 'Surat pernyataan sudah diupload';
+    }
+
+    // ========================================
+    // UPLOAD HELPER
+    // ========================================
+    async function uploadFile(file, prefix) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        const filename = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabaseClient.storage.from('haki-files').upload(filename, file, { upsert: true });
+        if (error) throw error;
+        const { data } = supabaseClient.storage.from('haki-files').getPublicUrl(filename);
+        return data.publicUrl;
+    }
+
+    // ========================================
+    // SUBMIT DATA & BERKAS
+    // ========================================
+    document.getElementById('submitDataBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('submitDataBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+        try {
+            const cards = document.querySelectorAll('#penciptaContainer .pencipta-card');
+            if (cards.length === 0) throw new Error('Minimal 1 pencipta.');
+
+            const newPencipta = [];
+            for (const card of cards) {
+                const nama = card.querySelector('.pencipta-nama').value.trim();
+                const nik = card.querySelector('.pencipta-nik').value.trim();
+                const alamat = card.querySelector('.pencipta-alamat').value.trim();
+                const email = card.querySelector('.pencipta-email').value.trim();
+                const hp = card.querySelector('.pencipta-hp').value.trim();
+                const ktpInput = card.querySelector('.pencipta-ktp');
+
+                if (!nama || !nik || !alamat) throw new Error('Nama, NIK, dan Alamat pencipta wajib diisi.');
+
+                let ktpUrl = null;
+                if (ktpInput.files[0]) {
+                    ktpUrl = await uploadFile(ktpInput.files[0], 'ktp');
+                } else {
+                    // Ambil URL lama jika sudah ada (berdasarkan urutan)
+                    const oldIdx = newPencipta.length;
+                    if (Array.isArray(dataPengajuan.pencipta) && dataPengajuan.pencipta[oldIdx] && dataPengajuan.pencipta[oldIdx].ktp_url) {
+                        ktpUrl = dataPengajuan.pencipta[oldIdx].ktp_url;
+                    } else {
+                        throw new Error(`Scan KTP untuk pencipta ${newPencipta.length + 1} belum diupload.`);
+                    }
+                }
+
+                newPencipta.push({ nama, nik, alamat, email, hp, ktp_url: ktpUrl });
+            }
+
+            let berkasUrl = dataPengajuan.berkas_karya_url;
+            const berkasInput = document.getElementById('berkasKarya');
+            if (berkasInput.files[0]) {
+                berkasUrl = await uploadFile(berkasInput.files[0], 'karya');
+            }
+            if (!berkasUrl) throw new Error('Berkas karya wajib diupload.');
+
+            let suratUrl = dataPengajuan.surat_pernyataan_url;
+            const suratInput = document.getElementById('suratPernyataan');
+            if (suratInput.files[0]) {
+                suratUrl = await uploadFile(suratInput.files[0], 'surat');
+            }
+            if (!suratUrl) throw new Error('Surat pernyataan wajib diupload.');
+
+            const { error } = await supabaseClient.from('haki_submissions')
+                .update({
+                    pencipta: newPencipta,
+                    berkas_karya_url: berkasUrl,
+                    surat_pernyataan_url: suratUrl,
+                    status: 'berkas_lengkap',
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', dataPengajuan.id);
+            if (error) throw error;
+
+            showToast('Data & berkas terkirim! Menunggu diproses admin.', 'success');
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal: ' + err.message, 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
+
+    // ========================================
+    // STAR RATING
+    // ========================================
+    const stars = document.querySelectorAll('#starRating i');
+    const ratingValue = document.getElementById('ratingValue');
+    stars.forEach(star => {
+        star.classList.add('active');
+        star.addEventListener('click', () => {
+            const val = parseInt(star.dataset.value);
+            ratingValue.value = val;
+            stars.forEach(s => {
+                s.classList.toggle('active', parseInt(s.dataset.value) <= val);
+            });
+        });
+    });
+
+    // ========================================
+    // SUBMIT TESTIMONI
+    // ========================================
+    document.getElementById('submitTestiBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('submitTestiBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+        try {
+            const nama = document.getElementById('testiNama').value.trim();
+            const profesi = document.getElementById('testiProfesi').value.trim();
+            const isi = document.getElementById('testiIsi').value.trim();
+            const rating = parseInt(ratingValue.value || '5');
+
+            if (!nama || !isi) throw new Error('Nama dan isi ulasan wajib diisi.');
+
+            // Simpan ke tabel testimonials (yang sudah ada)
+            const { error: testiErr } = await supabaseClient.from('testimonials').insert([{
+                nama: nama,
+                profesi: profesi || 'Peserta Layanan HAKI',
+                isi_testimoni: isi,
+                rating: rating,
+                inisial: nama.charAt(0).toUpperCase(),
+                warna_avatar: 'sky',
+                is_published: true
+            }]);
+            if (testiErr) throw testiErr;
+
+            // Tandai testimoni sudah dikirim
+            const { error: updErr } = await supabaseClient.from('haki_submissions')
+                .update({ testimoni_submitted: true, updated_at: new Date().toISOString() })
+                .eq('id', dataPengajuan.id);
+            if (updErr) throw updErr;
+
+            showToast('Ulasan terkirim! Sertifikat siap diunduh.', 'success');
+            await loadData();
+        } catch (err) {
+            console.error(err);
+            showToast('Gagal kirim ulasan: ' + err.message, 'error');
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = original;
+    });
+
+    // ========================================
+    // LOAD DATA
+    // ========================================
+    async function loadData() {
+        const params = new URLSearchParams(location.search);
+        const kode = params.get('kode');
+        if (!kode) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = 'Kode pengajuan tidak ditemukan di URL.';
+            return;
+        }
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('haki_submissions')
+                .select('*')
+                .eq('kode', kode)
+                .maybeSingle();
+            if (error) throw error;
+            if (!data) {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = `Pengajuan dengan kode "${kode}" tidak ditemukan.`;
+                return;
+            }
+
+            // Cek kedaluwarsa
+            if (data.expires_at && new Date(data.expires_at) < new Date()) {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = 'Pengajuan ini sudah kedaluwarsa dan berkasnya telah dihapus dari sistem.';
+                return;
+            }
+
+            dataPengajuan = data;
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('mainContent').classList.remove('hidden');
+            renderPage();
+        } catch (err) {
+            console.error(err);
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = 'Gagal memuat data: ' + err.message;
+        }
+    }
+
+    loadData();
+    </script>
+</body>
+</html>
